@@ -1022,41 +1022,47 @@
                 const email = f.dataset.email, name = f.dataset.name;
                 const emailKey = email.replace(/[@.]/g, '_');
 
-                let transitSummary = [];
-                let parkingSummary = [];
-                let mealSummary = [];
-                let otherAnswers = [];
+               let transitSummary = [];
+               let parkingSummary = [];
+               let mealSummary = [];
+               let customAnswers = {}; // 改用獨立物件存放新增題目
 
-                let validationMsg = '';
-                customQuestions.forEach(q => {
-                    const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${emailKey}"]`);
-                    if (q.type === 'checkbox') {
-                        const checked = Array.from(inputs).filter(i => i.checked).map(i => i.value);
-                        const val = checked.join('、') || '未填';
-                        if (q.required && checked.length === 0) {
-                            validationMsg = `請填寫【${name}】的「${q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim()}」`;
-                        }
-                        if (q.title.includes('交通')) transitSummary.push(val);
-                        else if (q.title.includes('停車')) parkingSummary.push(val);
-                        else if (q.title.includes('膳食') || q.title.includes('用餐')) mealSummary.push(val);
-                        else otherAnswers.push(`${q.title}: ${val}`);
-                    } else if (q.type === 'radio') {
-                        const checked = Array.from(inputs).find(i => i.checked);
-                        const val = checked ? checked.value : '未填';
-                        if (q.required && !checked) {
-                            validationMsg = `請選擇【${name}】的「${q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim()}」`;
-                        }
-                        if (q.title.includes('膳食') || q.title.includes('用餐')) mealSummary.push(val);
-                        else if (q.title.includes('點心')) mealSummary.push(`點心:${val}`);
-                        else otherAnswers.push(`${q.title}: ${val}`);
+               let validationMsg = '';
+               customQuestions.forEach(q => {
+                   const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${emailKey}"]`);
+                   const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
+                   let val = '未填';
+
+                   if (q.type === 'checkbox') {
+                       const checked = Array.from(inputs).filter(i => i.checked).map(i => i.value);
+                       val = checked.join('、') || '未填';
+                if (q.required && checked.length === 0) {
+            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
+                      }
+               } else if (q.type === 'radio') {
+                      const checked = Array.from(inputs).find(i => i.checked);
+                      val = checked ? checked.value : '未填';
+                      if (q.required && !checked) {
+                          validationMsg = `請選擇【${name}】的「${cleanTitle}」`;
+                      }
                     } else if (q.type === 'text') {
-                        const val = inputs[0] ? inputs[0].value.trim() : '';
-                        if (q.required && !val) {
-                            validationMsg = `請填寫【${name}】的「${q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim()}」`;
-                        }
-                        if (val) otherAnswers.push(`${q.title}: ${val}`);
-                    }
-                });
+                      val = inputs[0] ? inputs[0].value.trim() : '';
+                      if (q.required && !val) {
+                          validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
+                      }
+                  }
+
+                  // 預設三大固定欄位維持原樣，其餘新題目各自獨立存進 customAnswers
+                  if (q.id === 'q_transit') transitSummary.push(val);
+                  else if (q.id === 'q_parking') parkingSummary.push(val || '無');
+                  else if (q.id === 'q_meal') mealSummary.push(val);
+                  else if (q.id === 'q_snack') mealSummary.push(`點心:${val}`);
+                  else customAnswers[cleanTitle] = val || '無';
+              });
+
+              if (validationMsg) {
+                  return showToast(validationMsg, true);
+              }
 
                 if (validationMsg) {
                     return showToast(validationMsg, true);
@@ -1091,17 +1097,18 @@
                     rosterMember.ID_Number = idNumberValue;
                 }
 
-                replies.push({
-                    email,
-                    name,
-                    transit: transitSummary.join(' / ') || '無',
-                    parking: parkingSummary.join(' / ') || '無',
-                    meal: mealSummary.join(' / ') + (otherAnswers.length ? ' | ' + otherAnswers.join(', ') : ''),
-                    phone: phoneEl ? phoneEl.value.trim() : '',
-                    birthday: birthdayValue,
-                    idNumber: idNumberValue,
-                    notes: notesEl ? notesEl.value.trim() : ''
-                });
+               replies.push({
+                  email,
+                  name,
+                  transit: transitSummary.join(' / ') || '無',
+                  parking: parkingSummary.join(' / ') || '無',
+                  meal: mealSummary.join(' / ') || '無', // 不再把其他題目串在這裡
+                  customAnswers, // 獨立傳給後端分欄
+                  phone: phoneEl ? phoneEl.value.trim() : '',
+                  birthday: birthdayValue,
+                  idNumber: idNumberValue,
+                  notes: notesEl ? notesEl.value.trim() : ''
+              });
             }
 
             const btn = document.getElementById('btn-submit-all');
