@@ -94,10 +94,28 @@
                         class="flex-1 py-2 rounded-xl text-xs font-black text-slate-400 transition-all">申請帳號</button>
                 </div>
 
+                <!-- 登入：組別 + 姓名 + 密碼 -->
                 <div id="form-login" class="space-y-3">
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號 / 信箱</label>
-                        <input type="text" id="l-email" placeholder="yourname 或 yourname@example.com"
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">組別</label>
+                        <select id="l-instrument"
+                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-bold focus:border-indigo-400">
+                            <option value="音控">音控組</option>
+                            <option value="錄影">錄影組</option>
+                            <option value="場務">場務組</option>
+                            <option value="攝影">攝影組</option>
+                            <option value="妝髮">妝髮組</option>
+                            <option value="導聆">導聆組</option>
+                            <option value="讀譜">讀譜組</option>
+                            <option value="文化傳播">文化傳播組</option>
+                            <option value="前台服務">前台服務組</option>
+                            <option value="樂器維護">樂器維護組</option>
+                            <option value="行政">一般行政</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">姓名</label>
+                        <input type="text" id="l-name" placeholder="請輸入您的真實姓名"
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400 transition-all">
                     </div>
                     <div class="space-y-1">
@@ -111,24 +129,10 @@
                     </button>
                 </div>
 
+                <!-- 註冊：組別 + 姓名 + 電話 + 密碼 -->
                 <div id="form-register" class="hidden space-y-3">
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">姓名</label>
-                        <input type="text" id="r-name" placeholder="您的真實姓名"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號 / 信箱</label>
-                        <input type="text" id="r-email" placeholder="yourname 或 yourname@example.com"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">密碼</label>
-                        <input type="password" id="r-pass" placeholder="設定登入密碼"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">協助職能</label>
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">組別</label>
                         <select id="r-instrument"
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-bold focus:border-indigo-400">
                             <option value="音控">音控組</option>
@@ -144,12 +148,27 @@
                             <option value="行政">一般行政</option>
                         </select>
                     </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">姓名</label>
+                        <input type="text" id="r-name" placeholder="您的真實姓名"
+                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">電話</label>
+                        <input type="tel" id="r-phone" placeholder="例如：0912345678"
+                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">密碼</label>
+                        <input type="password" id="r-pass" placeholder="設定登入密碼"
+                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
+                    </div>
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-                        <p class="text-[9px] text-amber-700 font-bold">ℹ️ 帳號將由幹部審核確認。</p>
+                        <p class="text-[9px] text-amber-700 font-bold">ℹ️ 若名冊已有您的資料，系統將自動為您配對並於登入後核對個資條款。</p>
                     </div>
                     <button onclick="handleRegister()" id="btn-register"
                         class="w-full py-4 rounded-2xl text-white font-black text-sm btn-grn active:scale-95 transition-all shadow-md flex items-center justify-center gap-2">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i> 申請行政帳號
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> 申請帳號
                     </button>
                 </div>
             </div>
@@ -447,6 +466,34 @@
             return Boolean(u?.PrivacyConsent && String(u.PrivacyConsent).toUpperCase().startsWith('YES'));
         }
 
+        function normPhone(p) {
+            return String(p || '').replace(/\D/g, '');
+        }
+
+        function getMemberKey(m) {
+            const inst = String(m?.Instrument || '').trim();
+            const name = String(m?.Name || '').trim();
+            const phone = normPhone(m?.Phone || '');
+            return `${inst}__${name}__${phone}`;
+        }
+
+        function findMyStaffInfo(user = curUser) {
+            if (!user) return null;
+            const curInst = String(user.Instrument || '').trim();
+            const curName = String(user.Name || '').trim();
+            const curPhone = normPhone(user.Phone || '');
+
+            return staffRoster.find(m => {
+                const mInst = String(m.Instrument || '').trim();
+                const mName = String(m.Name || '').trim();
+                const mPhone = normPhone(m.Phone || '');
+                if (curInst && curName && curPhone && mInst === curInst && mName === curName && mPhone === curPhone) return true;
+                if (curInst && curName && mInst === curInst && mName === curName) return true;
+                if (curName && curPhone && mName === curName && mPhone === curPhone) return true;
+                return false;
+            }) || user;
+        }
+
         function maskID(id) {
             if (!id) return '';
             id = id.trim().toUpperCase();
@@ -513,11 +560,12 @@
         }
 
         async function handleLogin() {
-            const email = document.getElementById('l-email').value.trim();
+            const instrument = document.getElementById('l-instrument').value;
+            const name = document.getElementById('l-name').value.trim();
             const pass = document.getElementById('l-pass').value.trim();
-            if (!email || !pass) return showToast('請輸入帳號與密碼', true);
+            if (!instrument || !name || !pass) return showToast('請選擇組別並輸入姓名與密碼', true);
             const btn = document.getElementById('btn-login'); setBtnLoading(btn, true, '驗證中...');
-            const res = await api('loginStaff', { email, password: pass });
+            const res = await api('loginStaff', { instrument, name, password: pass });
             setBtnLoading(btn, false);
             if (res.success && res.userData) {
                 const u = res.userData;
@@ -526,20 +574,26 @@
                 } else {
                     showToast('您的帳號無權限訪問此頁面', true);
                 }
-            } else { showToast(res.message || '登入失敗', true); }
+            } else { showToast(res.message || '登入失敗，請確認組別、姓名與密碼', true); }
         }
 
         async function handleRegister() {
-            const name = document.getElementById('r-name').value.trim();
-            const email = document.getElementById('r-email').value.trim();
-            const pass = document.getElementById('r-pass').value.trim();
             const instrument = document.getElementById('r-instrument').value;
-            if (!name || !email || !pass) return showToast('請填寫所有欄位', true);
+            const name = document.getElementById('r-name').value.trim();
+            const phone = document.getElementById('r-phone').value.trim();
+            const pass = document.getElementById('r-pass').value.trim();
+            if (!instrument || !name || !phone || !pass) return showToast('請填寫所有欄位', true);
             const btn = document.getElementById('btn-register'); setBtnLoading(btn, true, '申請中...');
-            const res = await api('registerStaff', { name, email, password: pass, section: '行政組', instrument });
+            const res = await api('registerStaff', { name, phone, password: pass, section: '行政組', instrument });
             setBtnLoading(btn, false);
-            if (res.success) { showToast('帳號申請成功！請使用新帳密登入'); setAuthMode('login'); document.getElementById('l-email').value = email; }
-            else showToast(res.message || '申請失敗', true);
+            if (res.success) {
+                showToast(res.message || '帳號申請成功！請使用組別、姓名與密碼登入');
+                setAuthMode('login');
+                document.getElementById('l-instrument').value = instrument;
+                document.getElementById('l-name').value = name;
+            } else {
+                showToast(res.message || '申請失敗', true);
+            }
         }
 
         function handleLogout() { localStorage.removeItem('asst_user'); curUser = null; showLogin(); showToast('已登出'); }
@@ -577,7 +631,7 @@
             document.getElementById('v-dash').classList.remove('hidden');
             document.getElementById('bottom-nav').classList.remove('hidden');
             document.getElementById('hdr-name').innerText = curUser.Name;
-            document.getElementById('hdr-duty').innerText = `${curUser.Section} / ${curUser.Instrument}`;
+            document.getElementById('hdr-duty').innerText = `${curUser.Section || '行政組'} / ${curUser.Instrument}`;
             document.getElementById('hdr-avatar').innerText = String(curUser.Name || '助').charAt(0);
 
             const isAdmin = isAdminUser();
@@ -629,8 +683,7 @@
             }
 
             await loadStaffRoster();
-            const curEmail = String(curUser.Email || '').toLowerCase();
-            const latestMe = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const latestMe = findMyStaffInfo(curUser);
 
             // 若尚未同意個資條款，優先引導至個人設定頁面確認條款並帶入/填寫個資
             if (!hasPrivacyConsent(latestMe)) {
@@ -788,8 +841,7 @@
 
         function handleConsentToggle() {
             if (!curUser) return;
-            const curEmail = String(curUser.Email || '').toLowerCase();
-            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const myInfo = findMyStaffInfo(curUser);
             const checked = document.getElementById('prof-consent-chk').checked;
             applyProfileConsentState(checked, myInfo);
             if (checked && (myInfo.Birthday || myInfo.ID_Number || myInfo.Phone)) {
@@ -800,10 +852,9 @@
         async function loadMyProfile() {
             if (!curUser) return;
             if (staffRoster.length === 0) { await loadStaffRoster(); }
-            const curEmail = String(curUser.Email || '').toLowerCase();
-            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const myInfo = findMyStaffInfo(curUser);
 
-            document.getElementById('prof-name-email').innerText = `${myInfo.Name || curUser.Name} (${myInfo.Email || curUser.Email})`;
+            document.getElementById('prof-name-email').innerText = `${myInfo.Name || curUser.Name} (${myInfo.Phone || curUser.Phone || '未填電話'})`;
             document.getElementById('prof-section-inst').innerText = `${myInfo.Section || curUser.Section || '行政組'} / ${myInfo.Instrument || curUser.Instrument || '協助人員'}`;
             document.getElementById('prof-password').value = '';
 
@@ -835,8 +886,7 @@
             const password = document.getElementById('prof-password').value.trim();
             const consentChk = document.getElementById('prof-consent-chk').checked;
 
-            const curEmail = String(curUser.Email || '').toLowerCase();
-            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const myInfo = findMyStaffInfo(curUser);
             const hadConsented = hasPrivacyConsent(myInfo);
 
             if ((birthday || idNumber) && !consentChk) {
@@ -861,7 +911,16 @@
             }
 
             setBtnLoading(btn, true, '正在儲存...');
-            const res = await api('saveStaff', { email: curUser.Email, phone, birthday, idNumber, password, privacyConsent });
+            const res = await api('saveStaff', {
+                name: curUser.Name,
+                instrument: curUser.Instrument,
+                origPhone: curUser.Phone,
+                phone,
+                birthday,
+                idNumber,
+                password,
+                privacyConsent
+            });
             setBtnLoading(btn, false);
 
             if (res.success) {
@@ -887,7 +946,9 @@
 
         async function loadStaffRoster() {
             const res = await api('getStaffList', {
-                requesterEmail: curUser?.Email || '',
+                requesterName: curUser?.Name || '',
+                requesterInstrument: curUser?.Instrument || '',
+                requesterPhone: curUser?.Phone || '',
                 requesterRole: curUser?.Role || ''
             });
             if (res.success && Array.isArray(res.data)) { staffRoster = res.data; }
@@ -903,14 +964,12 @@
 
             listEl.innerHTML = list.map(m => {
                 const safeName = String(m.Name || '成員');
-                const safeEmail = String(m.Email || '');
                 const safePhone = String(m.Phone || '未填');
                 const instrument = String(m.Instrument || '行政');
                 return `<div class="glass border border-slate-100 p-4 rounded-2xl flex justify-between items-center shadow-sm text-left">
       <div>
         <p class="text-xs font-black text-slate-800">${safeName} <span class="text-[9px] text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">${instrument}</span></p>
-        <p class="text-[10px] text-slate-500 font-semibold mt-1">📧 ${safeEmail}</p>
-        <p class="text-[10px] text-slate-500 font-semibold">📞 ${safePhone}</p>
+        <p class="text-[10px] text-slate-500 font-semibold mt-1">📞 ${safePhone}</p>
       </div>
       <div class="text-[9px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-xl">
         ${m.Role || '成員'}
@@ -961,29 +1020,28 @@
                     targetList = staffRoster.filter(m => m.Instrument === curUser.Instrument);
                     titleEl.innerText = `請選擇 ${curUser.Instrument} 參與本次活動的組員（可多選）：`;
                 } else {
-                    const curEmail = String(curUser.Email || '').toLowerCase();
-                    targetList = staffRoster.filter(m => String(m.Email || '').toLowerCase() === curEmail);
-                    if (targetList.length === 0) {
-                        targetList = [{ Name: curUser.Name, Email: curUser.Email, Instrument: curUser.Instrument || '行政' }];
-                    }
+                    const me = findMyStaffInfo(curUser);
+                    targetList = me ? [me] : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政' }];
                     titleEl.innerText = `確認您的交通與用餐登記：`;
                 }
             } else {
                 titleEl.innerText = '請選擇參與本次活動的協助人員（可多選）：';
             }
 
-            selectedHelpers = targetList.map(m => m.Email);
+            selectedHelpers = targetList.map(m => getMemberKey(m));
 
             container.innerHTML = targetList.map(m => {
                 const colors = { 音控: 'bg-blue-50 border-blue-200 text-blue-600', 錄影: 'bg-rose-50 border-rose-200 text-rose-600', 場務: 'bg-amber-50 border-amber-200 text-amber-600', 攝影: 'bg-violet-50 border-violet-200 text-violet-600', 燈光: 'bg-yellow-50 border-yellow-200 text-yellow-600' };
                 const col = colors[m.Instrument] || 'bg-slate-50 border-slate-200 text-slate-600';
                 const safeName = String(m.Name || '助');
                 const initial = safeName.charAt(0) || '助';
-                return `<div class="helper-card border-2 rounded-2xl p-3.5 text-left ${col} selected" data-email="${m.Email}" onclick="toggleHelper(this, '${m.Email}')">
+                const key = getMemberKey(m);
+                const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
+                return `<div class="helper-card border-2 rounded-2xl p-3.5 text-left ${col} selected" data-key="${key}" onclick="toggleHelper(this, '${key}')">
       <div class="w-8 h-8 rounded-xl btn-ind text-white font-black text-sm flex items-center justify-center mb-2">${initial}</div>
       <p class="text-xs font-black text-slate-800">${safeName}</p>
-      <p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}</p>
-      <div class="mt-2 w-4 h-4 rounded border-2 border-indigo-600 bg-indigo-600 flex items-center justify-center" id="chk-${m.Email.replace(/[@.]/g, '_')}">
+      <p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${m.Phone ? ' ・ ' + m.Phone : ''}</p>
+      <div class="mt-2 w-4 h-4 rounded border-2 border-indigo-600 bg-indigo-600 flex items-center justify-center" id="chk-${safeKeyId}">
         <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
       </div>
     </div>`;
@@ -991,15 +1049,16 @@
             lucide.createIcons();
         }
 
-        function toggleHelper(card, email) {
-            const idx = selectedHelpers.indexOf(email);
-            const chkBox = document.getElementById('chk-' + email.replace(/[@.]/g, '_'));
+        function toggleHelper(card, key) {
+            const idx = selectedHelpers.indexOf(key);
+            const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
+            const chkBox = document.getElementById('chk-' + safeKeyId);
             if (idx > -1) {
                 selectedHelpers.splice(idx, 1);
                 card.classList.remove('selected');
                 chkBox.innerHTML = ''; chkBox.classList.remove('bg-indigo-600', 'border-indigo-600'); chkBox.classList.add('border-slate-300');
             } else {
-                selectedHelpers.push(email);
+                selectedHelpers.push(key);
                 card.classList.add('selected');
                 chkBox.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
                 chkBox.classList.add('bg-indigo-600', 'border-indigo-600'); chkBox.classList.remove('border-slate-300');
@@ -1014,7 +1073,9 @@
             if (!evDate) return showToast('請選擇活動日期', true);
             selectedSurveyEvent = { name: evName, date: evDate };
             document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
-            const sel = staffRoster.length > 0 ? staffRoster.filter(m => selectedHelpers.includes(m.Email)) : selectedHelpers.map(e => ({ Email: e, Name: curUser.Name, Instrument: curUser.Instrument }));
+            const sel = staffRoster.length > 0
+                ? staffRoster.filter(m => selectedHelpers.includes(getMemberKey(m)))
+                : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政' }];
             const container = document.getElementById('person-forms');
             container.innerHTML = sel.map(m => buildPersonForm(m)).join('');
             document.getElementById('wizard-step1').classList.add('hidden');
@@ -1033,25 +1094,26 @@
             const idNumberRaw = m.ID_Number || '';
             const birthdayShow = maskBirthday(birthdayRaw);
             const idNumberShow = maskID(idNumberRaw);
-            const emailKey = m.Email.replace(/[@.]/g, '_');
+            const memberKey = getMemberKey(m);
+            const safeKey = memberKey.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
 
             const dynamicQuestionsHTML = customQuestions.map(q => {
                 let inputsHTML = '';
                 if (q.type === 'checkbox') {
                     inputsHTML = `<div class="flex flex-wrap gap-4 pt-0.5">` + (q.options || []).map(opt => `
                         <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600">
-                            <input type="checkbox" name="dyn_${q.id}_${emailKey}" value="${opt}" class="accent-indigo-600 w-4 h-4 rounded"> ${opt}
+                            <input type="checkbox" name="dyn_${q.id}_${safeKey}" value="${opt}" class="accent-indigo-600 w-4 h-4 rounded"> ${opt}
                         </label>
                     `).join('') + `</div>`;
                 } else if (q.type === 'radio') {
                     inputsHTML = `<div class="grid grid-cols-2 gap-2">` + (q.options || []).map((opt, i) => `
                         <label class="flex-1 text-center py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-[10px] font-black text-slate-600 hover:bg-amber-50 hover:border-amber-300 transition-all has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600">
-                            <input type="radio" name="dyn_${q.id}_${emailKey}" value="${opt}" ${i === 0 ? 'checked' : ''} class="sr-only">
+                            <input type="radio" name="dyn_${q.id}_${safeKey}" value="${opt}" ${i === 0 ? 'checked' : ''} class="sr-only">
                             ${opt}
                         </label>
                     `).join('') + `</div>`;
                 } else if (q.type === 'text') {
-                    inputsHTML = `<input type="text" name="dyn_${q.id}_${emailKey}" placeholder="請填寫..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">`;
+                    inputsHTML = `<input type="text" name="dyn_${q.id}_${safeKey}" placeholder="請填寫..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">`;
                 }
 
                 return `
@@ -1061,10 +1123,10 @@
                 </div>`;
             }).join('');
 
-            return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-email="${m.Email}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}">
+            return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-key="${memberKey}" data-safekey="${safeKey}" data-email="${m.Email || ''}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}">
     <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
       <div class="w-8 h-8 btn-ind rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0">${initial}</div>
-      <div><p class="text-xs font-black text-slate-800">${safeName}</p><p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'} ・ ${m.Email}</p></div>
+      <div><p class="text-xs font-black text-slate-800">${safeName}</p><p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${phone ? ' ・ ' + phone : ''}</p></div>
     </div>
     
     ${dynamicQuestionsHTML}
@@ -1093,11 +1155,14 @@
 
         async function handleBatchSubmit() {
             if (!selectedSurveyEvent?.name) return showToast('請先返回步驟一並選擇活動場次', true);
-            const forms = document.querySelectorAll('#person-forms > div[data-email]');
+            const forms = document.querySelectorAll('#person-forms > div[data-key]');
             const replies = [];
             for (const f of forms) {
-                const email = f.dataset.email, name = f.dataset.name;
-                const emailKey = email.replace(/[@.]/g, '_');
+                const email = f.dataset.email || '';
+                const name = f.dataset.name;
+                const instrument = f.dataset.instrument || '行政';
+                const safeKey = f.dataset.safekey;
+                const memberKey = f.dataset.key;
 
                 let transitSummary = [];
                 let parkingSummary = [];
@@ -1106,7 +1171,7 @@
 
                 let validationMsg = '';
                 customQuestions.forEach(q => {
-                    const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${emailKey}"]`);
+                    const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${safeKey}"]`);
                     const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
                     let val = '未填';
 
@@ -1145,7 +1210,7 @@
                 const idNumberEl = f.querySelector('input[name="idNumber"]');
                 const notesEl = f.querySelector('textarea[name="notes"]');
 
-                const member = staffRoster.find(m => String(m.Email || '').toLowerCase() === email.toLowerCase()) || {};
+                const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
                 const origBirthday = member.Birthday ? (member.Birthday instanceof Date ? member.Birthday.toISOString().substring(0, 10) : String(member.Birthday).substring(0, 10)) : '';
                 const origIDNumber = member.ID_Number || '';
 
@@ -1161,7 +1226,7 @@
                     idNumberValue = origMiddle ? idNumberValue.replace('XXX', origMiddle) : '';
                 }
 
-                const rosterMember = staffRoster.find(m => String(m.Email || '').toLowerCase() === email.toLowerCase());
+                const rosterMember = staffRoster.find(m => getMemberKey(m) === memberKey);
                 if (rosterMember) {
                     rosterMember.Phone = phoneEl ? phoneEl.value.trim() : rosterMember.Phone;
                     rosterMember.Birthday = birthdayValue;
@@ -1171,6 +1236,7 @@
                 replies.push({
                     email,
                     name,
+                    instrument,
                     transit: transitSummary.join(' / ') || '無',
                     parking: parkingSummary.join(' / ') || '無',
                     meal: mealSummary.join(' / ') || '無',
@@ -1188,8 +1254,9 @@
             const res = await api('submitStaffReport', {
                 date: selectedSurveyEvent.date,
                 eventName: selectedSurveyEvent.name,
-                email: curUser.Email,
+                email: curUser.Email || '',
                 name: curUser.Name,
+                instrument: curUser.Instrument || '',
                 replies
             });
             setBtnLoading(btn, false);
