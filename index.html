@@ -96,8 +96,8 @@
 
                 <div id="form-login" class="space-y-3">
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號</label>
-                        <input type="email" id="l-email" placeholder="yourname"
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號 / 信箱</label>
+                        <input type="text" id="l-email" placeholder="yourname 或 yourname@example.com"
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400 transition-all">
                     </div>
                     <div class="space-y-1">
@@ -118,8 +118,8 @@
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號</label>
-                        <input type="email" id="r-email" placeholder="yourname"
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-1">帳號 / 信箱</label>
+                        <input type="text" id="r-email" placeholder="yourname 或 yourname@example.com"
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-semibold focus:border-indigo-400">
                     </div>
                     <div class="space-y-1">
@@ -131,17 +131,17 @@
                         <label class="text-[10px] font-black text-slate-400 uppercase ml-1">協助職能</label>
                         <select id="r-instrument"
                             class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-bold focus:border-indigo-400">
-                           <option value="音控">音控組</option>
-                           <option value="錄影">錄影組</option>
-                           <option value="場務">場務組</option>
-                           <option value="攝影">攝影組</option>
-                           <option value="妝髮">妝髮組</option>
-                           <option value="導聆">導聆組</option>
-                           <option value="讀譜">讀譜組</option>
-                           <option value="文化傳播">文化傳播組</option>
-                           <option value="前台服務">前台服務組</option>
-                           <option value="樂器維護">樂器維護組</option>
-                           <option value="行政">一般行政</option>
+                            <option value="音控">音控組</option>
+                            <option value="錄影">錄影組</option>
+                            <option value="場務">場務組</option>
+                            <option value="攝影">攝影組</option>
+                            <option value="妝髮">妝髮組</option>
+                            <option value="導聆">導聆組</option>
+                            <option value="讀譜">讀譜組</option>
+                            <option value="文化傳播">文化傳播組</option>
+                            <option value="前台服務">前台服務組</option>
+                            <option value="樂器維護">樂器維護組</option>
+                            <option value="行政">一般行政</option>
                         </select>
                     </div>
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
@@ -335,45 +335,52 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-[9px] font-black text-slate-400 uppercase block">📞 聯絡電話</label>
-                        <input type="tel" id="prof-phone" placeholder="輸入電話號碼"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="text-[9px] font-black text-slate-400 uppercase block">🎂 出生年月日 (年-月-日)</label>
-                        <input type="text" id="prof-birthday" placeholder="例如: 1995-10-24"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="text-[9px] font-black text-slate-400 uppercase block">🪪 身分證字號(辦理保險所需)</label>
-                        <input type="text" id="prof-id-number" placeholder="例如: A123456789"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all uppercase">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="text-[9px] font-black text-slate-400 uppercase block">🔑 修改密碼 (留空表示不修改)</label>
-                        <input type="password" id="prof-password" placeholder="輸入新密碼"
-                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
-                    </div>
-
-                    <!-- 個資同意條款 -->
-                    <div class="space-y-1.5 pt-2 border-t border-slate-100">
-                        <label class="text-[9px] font-black text-indigo-500 uppercase block">📋 個人資料保護申報條款</label>
+                    <!-- 個資同意條款（置於敏感個資欄位之前，作為解鎖與授權閘門） -->
+                    <div class="space-y-1.5 pt-1">
+                        <label class="text-[9px] font-black text-indigo-500 uppercase block">📋 個人資料保護告知與授權條款</label>
                         <div
-                            class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-3.5 space-y-2 text-[10px] text-slate-600 font-bold leading-relaxed">
-                            <p>本人同意提供以上個人資料（聯絡電話、生日、身分證字號）僅供樂團辦理活動保險、乘車安排與防事故聯絡。樂團基於個人資料保護法應盡保密之責，不得挪做他用。</p>
+                            class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 space-y-2 text-[10px] text-slate-600 font-bold leading-relaxed">
+                            <p>本人同意提供或確認既往留存之個人資料（聯絡電話、出生年月日、身分證字號），僅供崇正國樂團於活動期間辦理保險投保、乘車安排及緊急事故聯絡之特定目的內處理與利用。樂團依個人資料保護法負保密與安全維護之責，非經同意或依法令規定不得挪作他用；當事人得隨時依個資法第 3 條向幹部請求查詢、閱覽、補充更正、停止利用或刪除。</p>
                             <div class="flex items-center gap-2 pt-1">
-                                <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[8px] font-black"
+                                <span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[8px] font-black"
                                     id="prof-consent-status">尚未同意</span>
                             </div>
                         </div>
-                        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-600 mt-2">
-                            <input type="checkbox" id="prof-consent-chk" class="accent-indigo-600 w-4 h-4 rounded">
-                            我同意上述條款並授權使用
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 mt-2 bg-white border border-slate-200 rounded-2xl p-3">
+                            <input type="checkbox" id="prof-consent-chk" onchange="handleConsentToggle()" class="accent-indigo-600 w-4 h-4 rounded">
+                            我已詳閱並同意上述個資條款，授權建檔／帶入核對
                         </label>
+                    </div>
+
+                    <!-- 未同意時的提示橫幅 -->
+                    <div id="prof-lock-notice" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[10px] text-amber-800 font-bold">
+                        🔒 請先勾選上方「我已詳閱並同意上述個資條款」，即可帶入既有建檔資料供核對或填寫保險資料。
+                    </div>
+
+                    <div id="prof-sensitive-fields" class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-[9px] font-black text-slate-400 uppercase block">📞 聯絡電話</label>
+                            <input type="tel" id="prof-phone" placeholder="輸入電話號碼"
+                                class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-[9px] font-black text-slate-400 uppercase block">🎂 出生年月日 (YYYY-MM-DD)</label>
+                            <input type="text" id="prof-birthday" placeholder="勾選同意後帶入或輸入（例：1995-10-24）"
+                                class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-[9px] font-black text-slate-400 uppercase block">🪪 身分證字號 (辦理保險所需)</label>
+                            <input type="text" id="prof-id-number" placeholder="勾選同意後帶入或輸入（例：A123456789）"
+                                class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all uppercase">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                        <label class="text-[9px] font-black text-slate-400 uppercase block">🔑 修改密碼 (留空表示不修改)</label>
+                        <input type="password" id="prof-password" placeholder="輸入新密碼"
+                            class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
                     </div>
 
                     <button onclick="saveMyProfile()" id="btn-save-profile"
@@ -434,6 +441,10 @@
 
         function isOfficerOrAdminUser(u = curUser) {
             return ['admin', 'officer', '管理員', '幹部'].includes(normRole(u));
+        }
+
+        function hasPrivacyConsent(u = curUser) {
+            return Boolean(u?.PrivacyConsent && String(u.PrivacyConsent).toUpperCase().startsWith('YES'));
         }
 
         function maskID(id) {
@@ -504,7 +515,7 @@
         async function handleLogin() {
             const email = document.getElementById('l-email').value.trim();
             const pass = document.getElementById('l-pass').value.trim();
-            if (!email || !pass) return showToast('請輸入信箱與密碼', true);
+            if (!email || !pass) return showToast('請輸入帳號與密碼', true);
             const btn = document.getElementById('btn-login'); setBtnLoading(btn, true, '驗證中...');
             const res = await api('loginStaff', { email, password: pass });
             setBtnLoading(btn, false);
@@ -581,7 +592,6 @@
                 saveEvBtn.classList.remove('hidden');
                 readonlyHint.classList.add('hidden');
 
-                // 確保解除先前非 Admin 帳號留下的唯讀鎖定
                 evNameEl.readOnly = false;
                 evDateEl.readOnly = false;
                 evNameEl.disabled = false;
@@ -599,7 +609,6 @@
                 evNameEl.onchange = null;
                 evDateEl.onchange = null;
 
-                // 非 Admin：鎖定活動名稱與日期為唯讀
                 evNameEl.readOnly = true;
                 evDateEl.readOnly = true;
                 evNameEl.classList.remove('bg-white');
@@ -620,6 +629,16 @@
             }
 
             await loadStaffRoster();
+            const curEmail = String(curUser.Email || '').toLowerCase();
+            const latestMe = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+
+            // 若尚未同意個資條款，優先引導至個人設定頁面確認條款並帶入/填寫個資
+            if (!hasPrivacyConsent(latestMe)) {
+                switchTab('profile');
+                showToast('請先閱讀個資條款並勾選同意，即可核對或建檔個人資料', true);
+                return;
+            }
+
             switchTab('roster');
         }
 
@@ -729,38 +748,81 @@
             if (tabId === 'profile') loadMyProfile();
         }
 
+        function applyProfileConsentState(isConsented, myInfo) {
+            const lockNotice = document.getElementById('prof-lock-notice');
+            const phoneEl = document.getElementById('prof-phone');
+            const bdayEl = document.getElementById('prof-birthday');
+            const idEl = document.getElementById('prof-id-number');
+
+            if (isConsented) {
+                lockNotice.classList.add('hidden');
+                bdayEl.disabled = false;
+                idEl.disabled = false;
+                bdayEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+                idEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+                bdayEl.classList.add('bg-white');
+                idEl.classList.add('bg-white');
+
+                phoneEl.value = myInfo.Phone || '';
+                let birthday = '';
+                if (myInfo.Birthday) {
+                    birthday = myInfo.Birthday instanceof Date
+                        ? myInfo.Birthday.toISOString().substring(0, 10)
+                        : String(myInfo.Birthday).substring(0, 10);
+                }
+                bdayEl.value = maskBirthday(birthday);
+                idEl.value = maskID(myInfo.ID_Number || '');
+            } else {
+                lockNotice.classList.remove('hidden');
+                phoneEl.value = myInfo.Phone || '';
+                bdayEl.value = '';
+                idEl.value = '';
+                bdayEl.disabled = true;
+                idEl.disabled = true;
+                bdayEl.classList.remove('bg-white');
+                idEl.classList.remove('bg-white');
+                bdayEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+                idEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+            }
+        }
+
+        function handleConsentToggle() {
+            if (!curUser) return;
+            const curEmail = String(curUser.Email || '').toLowerCase();
+            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const checked = document.getElementById('prof-consent-chk').checked;
+            applyProfileConsentState(checked, myInfo);
+            if (checked && (myInfo.Birthday || myInfo.ID_Number || myInfo.Phone)) {
+                showToast('已帶入既有建檔資料，請核對後按下「儲存個人設定」');
+            }
+        }
+
         async function loadMyProfile() {
             if (!curUser) return;
             if (staffRoster.length === 0) { await loadStaffRoster(); }
-            const myInfo = staffRoster.find(m => m.Email.toLowerCase() === curUser.Email.toLowerCase()) || curUser;
+            const curEmail = String(curUser.Email || '').toLowerCase();
+            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
 
             document.getElementById('prof-name-email').innerText = `${myInfo.Name || curUser.Name} (${myInfo.Email || curUser.Email})`;
             document.getElementById('prof-section-inst').innerText = `${myInfo.Section || curUser.Section || '行政組'} / ${myInfo.Instrument || curUser.Instrument || '協助人員'}`;
-            document.getElementById('prof-phone').value = myInfo.Phone || '';
-
-            let birthday = '';
-            if (myInfo.Birthday) {
-                birthday = myInfo.Birthday instanceof Date
-                    ? myInfo.Birthday.toISOString().substring(0, 10)
-                    : String(myInfo.Birthday).substring(0, 10);
-            }
-            document.getElementById('prof-birthday').value = maskBirthday(birthday);
-            document.getElementById('prof-id-number').value = maskID(myInfo.ID_Number || '');
             document.getElementById('prof-password').value = '';
 
             const consentStatusEl = document.getElementById('prof-consent-status');
             const consentChk = document.getElementById('prof-consent-chk');
+            const hasConsented = hasPrivacyConsent(myInfo);
 
-            const hasConsented = myInfo.PrivacyConsent && String(myInfo.PrivacyConsent).toUpperCase().startsWith('YES');
             if (hasConsented) {
                 consentStatusEl.innerText = `已同意 (${String(myInfo.PrivacyConsent)})`;
                 consentStatusEl.className = "bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-black";
                 consentChk.checked = true;
             } else {
-                consentStatusEl.innerText = "尚未同意";
+                const hasLegacyData = Boolean(myInfo.Birthday || myInfo.ID_Number || myInfo.Phone);
+                consentStatusEl.innerText = hasLegacyData ? "待確認（系統有歷史資料，勾選同意後帶入核對）" : "尚未同意";
                 consentStatusEl.className = "bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[8px] font-black";
                 consentChk.checked = false;
             }
+
+            applyProfileConsentState(hasConsented, myInfo);
             lucide.createIcons();
         }
 
@@ -772,19 +834,30 @@
             let idNumber = document.getElementById('prof-id-number').value.trim().toUpperCase();
             const password = document.getElementById('prof-password').value.trim();
             const consentChk = document.getElementById('prof-consent-chk').checked;
-            const privacyConsent = consentChk ? 'YES' : 'NO';
 
-            const myInfo = staffRoster.find(m => m.Email.toLowerCase() === curUser.Email.toLowerCase()) || curUser;
+            const curEmail = String(curUser.Email || '').toLowerCase();
+            const myInfo = staffRoster.find(m => String(m.Email || '').toLowerCase() === curEmail) || curUser;
+            const hadConsented = hasPrivacyConsent(myInfo);
+
+            if ((birthday || idNumber) && !consentChk) {
+                return showToast('請先勾選同意個資條款，才能儲存生日與身分證字號', true);
+            }
+
+            if (hadConsented && !consentChk) {
+                return showToast('您已取消個資同意；如需撤回授權或刪除個資，請聯繫幹部協助處理', true);
+            }
+
+            const privacyConsent = consentChk ? 'YES' : 'NO';
             const origBirthday = myInfo.Birthday ? (myInfo.Birthday instanceof Date ? myInfo.Birthday.toISOString().substring(0, 10) : String(myInfo.Birthday).substring(0, 10)) : '';
             const origIDNumber = myInfo.ID_Number || '';
 
             if (birthday.includes('xx-') || birthday.includes('xx/')) {
-                const origYear = origBirthday ? origBirthday.substring(0, 4) : new Date().getFullYear();
-                birthday = birthday.replace('xx', origYear);
+                const origYear = origBirthday ? origBirthday.substring(0, 4) : '';
+                birthday = origYear ? birthday.replace('xx', origYear) : '';
             }
             if (idNumber.includes('XXX')) {
-                const origMiddle = origIDNumber && origIDNumber.length >= 7 ? origIDNumber.substring(4, 7) : '123';
-                idNumber = idNumber.replace('XXX', origMiddle);
+                const origMiddle = origIDNumber && origIDNumber.length >= 7 ? origIDNumber.substring(4, 7) : '';
+                idNumber = origMiddle ? idNumber.replace('XXX', origMiddle) : '';
             }
 
             setBtnLoading(btn, true, '正在儲存...');
@@ -794,11 +867,13 @@
             if (res.success) {
                 showToast('個人設定與同意書已儲存成功！');
                 curUser.Phone = phone;
-                curUser.Birthday = birthday;
-                curUser.ID_Number = idNumber;
-                if (privacyConsent === 'YES') {
-                    const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
-                    curUser.PrivacyConsent = `YES (${nowStr})`;
+                if (consentChk) {
+                    curUser.Birthday = birthday;
+                    curUser.ID_Number = idNumber;
+                    if (!hadConsented) {
+                        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+                        curUser.PrivacyConsent = `YES (${nowStr})`;
+                    }
                 } else {
                     curUser.PrivacyConsent = 'NO';
                 }
@@ -811,7 +886,10 @@
         }
 
         async function loadStaffRoster() {
-            const res = await api('getStaffList', {});
+            const res = await api('getStaffList', {
+                requesterEmail: curUser?.Email || '',
+                requesterRole: curUser?.Role || ''
+            });
             if (res.success && Array.isArray(res.data)) { staffRoster = res.data; }
         }
 
@@ -847,13 +925,11 @@
             const dateInput = document.getElementById('survey-event-date');
             const isAdmin = isAdminUser();
 
-            // 先嘗試從本地暫存載入頁面，加速顯示
             const localName = localStorage.getItem('admin_event_name') || '';
             const localDate = localStorage.getItem('admin_event_date') || new Date().toISOString().substring(0, 10);
             if (nameInput) nameInput.value = localName || (isAdmin ? '' : '讀取中...');
             if (dateInput) dateInput.value = localDate;
 
-            // 從後端拉取最新設定
             const res = await api('getEventConfig', {});
             if (res.success) {
                 const eventName = res.eventName || (isAdmin ? localName : '');
@@ -885,7 +961,8 @@
                     targetList = staffRoster.filter(m => m.Instrument === curUser.Instrument);
                     titleEl.innerText = `請選擇 ${curUser.Instrument} 參與本次活動的組員（可多選）：`;
                 } else {
-                    targetList = staffRoster.filter(m => m.Email.toLowerCase() === curUser.Email.toLowerCase());
+                    const curEmail = String(curUser.Email || '').toLowerCase();
+                    targetList = staffRoster.filter(m => String(m.Email || '').toLowerCase() === curEmail);
                     if (targetList.length === 0) {
                         targetList = [{ Name: curUser.Name, Email: curUser.Email, Instrument: curUser.Instrument || '行政' }];
                     }
@@ -999,12 +1076,12 @@
       </div>
       <div class="space-y-1">
         <label class="text-[9px] font-black text-slate-400 uppercase">生日 (年-月-日)</label>
-        <input type="text" name="birthday" value="${birthdayShow}" placeholder="1995-10-24" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
+        <input type="text" name="birthday" value="${birthdayShow}" placeholder="請至個人設定授權" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
       </div>
     </div>
     <div class="space-y-1 text-left">
       <label class="text-[9px] font-black text-slate-400 uppercase block">身分證字號 (辦理保險與安全名冊)</label>
-      <input type="text" name="idNumber" value="${idNumberShow}" placeholder="例如: A123456789" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all uppercase">
+      <input type="text" name="idNumber" value="${idNumberShow}" placeholder="請至個人設定授權" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all uppercase">
     </div>
 
     <div class="space-y-1.5 text-left">
@@ -1022,47 +1099,42 @@
                 const email = f.dataset.email, name = f.dataset.name;
                 const emailKey = email.replace(/[@.]/g, '_');
 
-               let transitSummary = [];
-               let parkingSummary = [];
-               let mealSummary = [];
-               let customAnswers = {}; // 改用獨立物件存放新增題目
+                let transitSummary = [];
+                let parkingSummary = [];
+                let mealSummary = [];
+                let customAnswers = {};
 
-               let validationMsg = '';
-               customQuestions.forEach(q => {
-                   const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${emailKey}"]`);
-                   const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
-                   let val = '未填';
+                let validationMsg = '';
+                customQuestions.forEach(q => {
+                    const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${emailKey}"]`);
+                    const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
+                    let val = '未填';
 
-                   if (q.type === 'checkbox') {
-                       const checked = Array.from(inputs).filter(i => i.checked).map(i => i.value);
-                       val = checked.join('、') || '未填';
-                if (q.required && checked.length === 0) {
-            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
-                      }
-               } else if (q.type === 'radio') {
-                      const checked = Array.from(inputs).find(i => i.checked);
-                      val = checked ? checked.value : '未填';
-                      if (q.required && !checked) {
-                          validationMsg = `請選擇【${name}】的「${cleanTitle}」`;
-                      }
+                    if (q.type === 'checkbox') {
+                        const checked = Array.from(inputs).filter(i => i.checked).map(i => i.value);
+                        val = checked.join('、') || '未填';
+                        if (q.required && checked.length === 0) {
+                            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
+                        }
+                    } else if (q.type === 'radio') {
+                        const checked = Array.from(inputs).find(i => i.checked);
+                        val = checked ? checked.value : '未填';
+                        if (q.required && !checked) {
+                            validationMsg = `請選擇【${name}】的「${cleanTitle}」`;
+                        }
                     } else if (q.type === 'text') {
-                      val = inputs[0] ? inputs[0].value.trim() : '';
-                      if (q.required && !val) {
-                          validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
-                      }
-                  }
+                        val = inputs[0] ? inputs[0].value.trim() : '';
+                        if (q.required && !val) {
+                            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
+                        }
+                    }
 
-                  // 預設三大固定欄位維持原樣，其餘新題目各自獨立存進 customAnswers
-                  if (q.id === 'q_transit') transitSummary.push(val);
-                  else if (q.id === 'q_parking') parkingSummary.push(val || '無');
-                  else if (q.id === 'q_meal') mealSummary.push(val);
-                  else if (q.id === 'q_snack') mealSummary.push(`點心:${val}`);
-                  else customAnswers[cleanTitle] = val || '無';
-              });
-
-              if (validationMsg) {
-                  return showToast(validationMsg, true);
-              }
+                    if (q.id === 'q_transit') transitSummary.push(val);
+                    else if (q.id === 'q_parking') parkingSummary.push(val || '無');
+                    else if (q.id === 'q_meal') mealSummary.push(val);
+                    else if (q.id === 'q_snack') mealSummary.push(`點心:${val}`);
+                    else customAnswers[cleanTitle] = val || '無';
+                });
 
                 if (validationMsg) {
                     return showToast(validationMsg, true);
@@ -1073,7 +1145,7 @@
                 const idNumberEl = f.querySelector('input[name="idNumber"]');
                 const notesEl = f.querySelector('textarea[name="notes"]');
 
-                const member = staffRoster.find(m => m.Email.toLowerCase() === email.toLowerCase()) || {};
+                const member = staffRoster.find(m => String(m.Email || '').toLowerCase() === email.toLowerCase()) || {};
                 const origBirthday = member.Birthday ? (member.Birthday instanceof Date ? member.Birthday.toISOString().substring(0, 10) : String(member.Birthday).substring(0, 10)) : '';
                 const origIDNumber = member.ID_Number || '';
 
@@ -1081,34 +1153,33 @@
                 let idNumberValue = idNumberEl ? idNumberEl.value.trim().toUpperCase() : '';
 
                 if (birthdayValue.includes('xx-') || birthdayValue.includes('xx/')) {
-                    const origYear = origBirthday ? origBirthday.substring(0, 4) : new Date().getFullYear();
-                    birthdayValue = birthdayValue.replace('xx', origYear);
+                    const origYear = origBirthday ? origBirthday.substring(0, 4) : '';
+                    birthdayValue = origYear ? birthdayValue.replace('xx', origYear) : '';
                 }
                 if (idNumberValue.includes('XXX')) {
-                    const origMiddle = origIDNumber && origIDNumber.length >= 7 ? origIDNumber.substring(4, 7) : '123';
-                    idNumberValue = idNumberValue.replace('XXX', origMiddle);
+                    const origMiddle = origIDNumber && origIDNumber.length >= 7 ? origIDNumber.substring(4, 7) : '';
+                    idNumberValue = origMiddle ? idNumberValue.replace('XXX', origMiddle) : '';
                 }
 
-                // 同步回本地名冊快取中，以便保持一致
-                const rosterMember = staffRoster.find(m => m.Email.toLowerCase() === email.toLowerCase());
+                const rosterMember = staffRoster.find(m => String(m.Email || '').toLowerCase() === email.toLowerCase());
                 if (rosterMember) {
                     rosterMember.Phone = phoneEl ? phoneEl.value.trim() : rosterMember.Phone;
                     rosterMember.Birthday = birthdayValue;
                     rosterMember.ID_Number = idNumberValue;
                 }
 
-               replies.push({
-                  email,
-                  name,
-                  transit: transitSummary.join(' / ') || '無',
-                  parking: parkingSummary.join(' / ') || '無',
-                  meal: mealSummary.join(' / ') || '無', // 不再把其他題目串在這裡
-                  customAnswers, // 獨立傳給後端分欄
-                  phone: phoneEl ? phoneEl.value.trim() : '',
-                  birthday: birthdayValue,
-                  idNumber: idNumberValue,
-                  notes: notesEl ? notesEl.value.trim() : ''
-              });
+                replies.push({
+                    email,
+                    name,
+                    transit: transitSummary.join(' / ') || '無',
+                    parking: parkingSummary.join(' / ') || '無',
+                    meal: mealSummary.join(' / ') || '無',
+                    customAnswers,
+                    phone: phoneEl ? phoneEl.value.trim() : '',
+                    birthday: birthdayValue,
+                    idNumber: idNumberValue,
+                    notes: notesEl ? notesEl.value.trim() : ''
+                });
             }
 
             const btn = document.getElementById('btn-submit-all');
