@@ -885,7 +885,7 @@
                                 ${parentOptions}
                             </select>
                             <input type="text" class="q-cond-val flex-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold"
-                                placeholder="觸發選項（例：自行開車）" value="${q.showIf?.value || ''}">
+                                placeholder="觸發選項（多選請用逗號分隔，例：去程搭車, 回程搭車）" value="${q.showIf?.value || ''}">
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 pt-1">
@@ -963,23 +963,28 @@
             const form = document.querySelector(`#person-forms > div[data-safekey="${safeKey}"]`);
             if (!form) return;
 
-            form.querySelectorAll('[data-cond-qid]').forEach(block => {
-                const parentQid = block.dataset.condQid;
-                const targetVal = block.dataset.condVal;
-                const parentInputs = form.querySelectorAll(`[name="dyn_${parentQid}_${safeKey}"]`);
-                const matched = Array.from(parentInputs).some(el => el.checked && el.value === targetVal);
+               form.querySelectorAll('[data-cond-qid]').forEach(block => {
+               const parentQid = block.dataset.condQid;
+               // 支援半形逗號、全形逗號、頓號分隔多個選項
+               const targetVals = (block.dataset.condVal || '')
+            .split(/[,，、]/)
+            .map(s => s.trim())
+            .filter(Boolean);
 
-                if (matched) {
-                    block.classList.remove('hidden');
-                } else {
-                    block.classList.add('hidden');
-                    block.querySelectorAll('input, textarea').forEach(inp => {
-                        if (inp.type === 'checkbox' || inp.type === 'radio') inp.checked = false;
-                        else inp.value = '';
+             const parentInputs = form.querySelectorAll(`[name="dyn_${parentQid}_${safeKey}"]`);
+             const matched = Array.from(parentInputs).some(el => el.checked && targetVals.includes(el.value));
+
+              if (matched) {
+                 block.classList.remove('hidden');
+              } else {
+                 block.classList.add('hidden');
+                 block.querySelectorAll('input, textarea').forEach(inp => {
+                    if (inp.type === 'checkbox' || inp.type === 'radio') inp.checked = false;
+                    else inp.value = '';
+                   });
+                  }
                     });
                 }
-            });
-        }
 
         async function switchTab(tabId) {
             document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
