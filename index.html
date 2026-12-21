@@ -1249,6 +1249,10 @@
             if (!selectedSurveyEvent?.name) return showToast('請先返回步驟一並選擇活動場次', true);
             const forms = document.querySelectorAll('#person-forms > div[data-key]');
             const replies = [];
+            const curEmail = String(curUser?.Email || '').toLowerCase().trim();
+            const curName = String(curUser?.Name || '').trim();
+            const curInst = String(curUser?.Instrument || '').trim();
+
             for (const f of forms) {
                 const email = f.dataset.email || '';
                 const name = f.dataset.name;
@@ -1256,7 +1260,25 @@
                 const safeKey = f.dataset.safekey;
                 const memberKey = f.dataset.key;
                 const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
-                if (!hasPrivacyConsent(member)) return showToast(`【${name}】尚未同意個資授權，請至個人設定授權後再送出`, true);
+
+                const isSelf = Boolean(
+                    (curEmail && email && curEmail === String(email).toLowerCase().trim()) ||
+                    (curName && name && curName === String(name).trim() && (!curInst || curInst === instrument))
+                );
+
+                let singleUseConsent = false;
+                if (!hasPrivacyConsent(member)) {
+                    if (!isSelf) {
+                        return showToast(`【${name}】尚未同意個資授權（僅限本人登入可單次填寫），請至個人設定授權後再送出`, true);
+                    }
+                    const ok = confirm(
+                        `【僅限本次使用提醒】\n\n` +
+                        `您目前尚未開啟「長期個資授權」。本次填寫之個資將「僅限本次活動使用」，不會寫入或更新至長期人員主檔（Assistant）。\n\n` +
+                        `是否同意僅限本次使用並繼續？`
+                    );
+                    if (!ok) return showToast('已取消送出', true);
+                    singleUseConsent = true;
+                }
 
                 let transitSummary = [], parkingSummary = [], mealSummary = [], customAnswers = {}, validationMsg = '';
                 customQuestions.forEach(q => {
@@ -1292,13 +1314,21 @@
                     meal: mealSummary.join(' / ') || '無',
                     customAnswers,
                     phone: f.querySelector('input[name="phone"]')?.value.trim() || '',
-                    notes: f.querySelector('textarea[name="notes"]')?.value.trim() || ''
+                    notes: f.querySelector('textarea[name="notes"]')?.value.trim() || '',
+                    singleUseConsent
                 });
             }
 
             const btn = document.getElementById('btn-submit-all');
             setBtnLoading(btn, true, `提交 ${replies.length} 人調查中...`);
-            const res = await api('submitStaffReport', { date: selectedSurveyEvent.date, eventName: selectedSurveyEvent.name, email: curUser.Email || '', name: curUser.Name, instrument: curUser.Instrument || '', replies });
+            const res = await api('submitStaffReport', {
+                date: selectedSurveyEvent.date,
+                eventName: selectedSurveyEvent.name,
+                email: curUser.Email || '',
+                name: curUser.Name,
+                instrument: curUser.Instrument || '',
+                replies
+            });
             setBtnLoading(btn, false);
             if (res.success) {
                 document.getElementById('wizard-step2').classList.add('hidden');
