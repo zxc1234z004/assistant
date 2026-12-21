@@ -239,7 +239,7 @@
                         <button onclick="closeFormBuilder()" class="text-slate-400 hover:text-slate-600"><i
                                 data-lucide="x" class="w-4 h-4"></i></button>
                     </div>
-                    <p class="text-[10px] text-slate-500 font-bold">您可以自由新增、刪除或修改本次問卷的所有題目與選項：</p>
+                    <p class="text-[10px] text-slate-500 font-bold">您可以自由新增、刪除、修改題目與選項，並設定「顯示條件（依選項顯示下一區段/跳題）」：</p>
 
                     <div id="builder-questions-list" class="space-y-3"></div>
 
@@ -496,10 +496,11 @@
         let isIdNumberRevealed = false;
 
         let customQuestions = [
-            { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['自行開車', '去程搭車', '回程搭車'], required: true },
-            { id: 'q_parking', title: '🅿️ 停車需求', type: 'text', options: [''], required: false },
-            { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['用餐', '不用餐/自備'], required: true },
-            { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true }
+            { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['自行開車', '去程搭車', '回程搭車'], required: true, showIf: null },
+            { id: 'q_parking', title: '🅿️ 停車需求（車牌號碼）', type: 'text', options: [''], required: false, showIf: { qid: 'q_transit', value: '自行開車' } },
+            { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['用餐', '不用餐/自備'], required: true, showIf: null },
+            { id: 'q_meal_type', title: '🥗 葷素偏好（區段）', type: 'radio', options: ['葷食', '蛋奶素', '全素'], required: true, showIf: { qid: 'q_meal', value: '用餐' } },
+            { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true, showIf: null }
         ];
 
         function normRole(u) {
@@ -846,7 +847,13 @@
 
         function openFormBuilder() {
             const container = document.getElementById('builder-questions-list');
-            container.innerHTML = customQuestions.map((q, idx) => `
+            container.innerHTML = customQuestions.map((q, idx) => {
+                const parentOptions = customQuestions
+                    .filter(p => p.id !== q.id && (p.type === 'checkbox' || p.type === 'radio'))
+                    .map(p => `<option value="${p.id}" ${q.showIf?.qid === p.id ? 'selected' : ''}>${p.title}</option>`)
+                    .join('');
+
+                return `
                 <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 space-y-2 text-left" data-qid="${q.id}">
                     <div class="flex justify-between items-center">
                         <span class="text-[9px] font-black text-indigo-600 uppercase">題目 #${idx + 1}</span>
@@ -870,12 +877,24 @@
                         <label class="text-[8px] font-bold text-slate-400 uppercase">選項 (逗號分隔)</label>
                         <input type="text" class="q-options-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" value="${(q.options || []).join(', ')}">
                     </div>
+                    <div class="space-y-1 bg-indigo-50/60 p-2 rounded-xl border border-indigo-100">
+                        <label class="text-[8px] font-black text-indigo-600 uppercase">顯示條件（選了某個選項才出現，留空永遠顯示）</label>
+                        <div class="flex gap-1.5">
+                            <select class="q-cond-qid flex-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-bold">
+                                <option value="">永遠顯示</option>
+                                ${parentOptions}
+                            </select>
+                            <input type="text" class="q-cond-val flex-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold"
+                                placeholder="觸發選項（例：自行開車）" value="${q.showIf?.value || ''}">
+                        </div>
+                    </div>
                     <div class="flex items-center gap-1.5 pt-1">
                         <input type="checkbox" class="q-required-check w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer" ${q.required ? 'checked' : ''}>
                         <label class="text-[9px] font-black text-slate-500 uppercase cursor-pointer select-none">此題目為必填 (Required)</label>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             document.getElementById('form-builder-panel').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -890,7 +909,8 @@
                 title: '新題目',
                 type: 'checkbox',
                 options: ['選項A', '選項B'],
-                required: false
+                required: false,
+                showIf: null
             });
             openFormBuilder();
         }
@@ -910,29 +930,55 @@
                 const optVal = card.querySelector('.q-options-input')?.value || '';
                 const options = optVal.split(',').map(s => s.trim()).filter(Boolean);
                 const required = !!card.querySelector('.q-required-check')?.checked;
+                const condQid = card.querySelector('.q-cond-qid')?.value || '';
+                const condVal = card.querySelector('.q-cond-val')?.value.trim() || '';
                 newQ.push({
                     id: card.dataset.qid,
                     title,
                     type,
                     options,
-                    required
+                    required,
+                    showIf: (condQid && condVal) ? { qid: condQid, value: condVal } : null
                 });
             });
             customQuestions = newQ;
             localStorage.setItem('custom_dynamic_questions', JSON.stringify(customQuestions));
             closeFormBuilder();
-            showToast('自訂問卷題目與選項已成功儲存！');
+            showToast('自訂問卷題目與跳題條件已成功儲存！');
         }
 
         function resetToDefaultQuestions() {
             customQuestions = [
-                { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['自行開車', '去程搭車', '回程搭車'], required: true },
-                { id: 'q_parking', title: '🅿️ 停車需求', type: 'text', options: [''], required: false },
-                { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['用餐', '不用餐/自備'], required: true },
-                { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true }
+                { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['自行開車', '去程搭車', '回程搭車'], required: true, showIf: null },
+                { id: 'q_parking', title: '🅿️ 停車需求（車牌號碼）', type: 'text', options: [''], required: false, showIf: { qid: 'q_transit', value: '自行開車' } },
+                { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['用餐', '不用餐/自備'], required: true, showIf: null },
+                { id: 'q_meal_type', title: '🥗 葷素偏好（區段）', type: 'radio', options: ['葷食', '蛋奶素', '全素'], required: true, showIf: { qid: 'q_meal', value: '用餐' } },
+                { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true, showIf: null }
             ];
             openFormBuilder();
             showToast('已恢復原始問卷模板，請記得按「儲存」套用');
+        }
+
+        function updateConditionalQuestions(safeKey) {
+            const form = document.querySelector(`#person-forms > div[data-safekey="${safeKey}"]`);
+            if (!form) return;
+
+            form.querySelectorAll('[data-cond-qid]').forEach(block => {
+                const parentQid = block.dataset.condQid;
+                const targetVal = block.dataset.condVal;
+                const parentInputs = form.querySelectorAll(`[name="dyn_${parentQid}_${safeKey}"]`);
+                const matched = Array.from(parentInputs).some(el => el.checked && el.value === targetVal);
+
+                if (matched) {
+                    block.classList.remove('hidden');
+                } else {
+                    block.classList.add('hidden');
+                    block.querySelectorAll('input, textarea').forEach(inp => {
+                        if (inp.type === 'checkbox' || inp.type === 'radio') inp.checked = false;
+                        else inp.value = '';
+                    });
+                }
+            });
         }
 
         async function switchTab(tabId) {
@@ -1339,6 +1385,10 @@
             document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
             const container = document.getElementById('person-forms');
             container.innerHTML = sel.map(m => buildPersonForm(m)).join('');
+            sel.forEach(m => {
+                const safeKey = getMemberKey(m).replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
+                updateConditionalQuestions(safeKey);
+            });
             document.getElementById('wizard-step1').classList.add('hidden');
             document.getElementById('wizard-step2').classList.remove('hidden');
             setStepVisual(2);
@@ -1363,13 +1413,13 @@
                 if (q.type === 'checkbox') {
                     inputsHTML = `<div class="flex flex-wrap gap-4 pt-0.5">` + (q.options || []).map(opt => `
                         <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600">
-                            <input type="checkbox" name="dyn_${q.id}_${safeKey}" value="${opt}" class="accent-indigo-600 w-4 h-4 rounded"> ${opt}
+                            <input type="checkbox" name="dyn_${q.id}_${safeKey}" value="${opt}" onchange="updateConditionalQuestions('${safeKey}')" class="accent-indigo-600 w-4 h-4 rounded"> ${opt}
                         </label>
                     `).join('') + `</div>`;
                 } else if (q.type === 'radio') {
                     inputsHTML = `<div class="grid grid-cols-2 gap-2">` + (q.options || []).map((opt, i) => `
                         <label class="flex-1 text-center py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-[10px] font-black text-slate-600 hover:bg-amber-50 hover:border-amber-300 transition-all has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600">
-                            <input type="radio" name="dyn_${q.id}_${safeKey}" value="${opt}" ${i === 0 ? 'checked' : ''} class="sr-only">
+                            <input type="radio" name="dyn_${q.id}_${safeKey}" value="${opt}" ${i === 0 ? 'checked' : ''} onchange="updateConditionalQuestions('${safeKey}')" class="sr-only">
                             ${opt}
                         </label>
                     `).join('') + `</div>`;
@@ -1377,8 +1427,11 @@
                     inputsHTML = `<input type="text" name="dyn_${q.id}_${safeKey}" placeholder="請填寫..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">`;
                 }
 
+                const hasCond = Boolean(q.showIf && q.showIf.qid && q.showIf.value);
+                const condAttrs = hasCond ? `data-cond-qid="${q.showIf.qid}" data-cond-val="${q.showIf.value}"` : '';
+
                 return `
-                <div class="space-y-1.5 text-left" data-qid="${q.id}">
+                <div class="space-y-1.5 text-left ${hasCond ? 'hidden bg-indigo-50/40 p-2.5 rounded-2xl border border-indigo-100' : ''}" data-qid="${q.id}" ${condAttrs}>
                     <label class="text-[9px] font-black text-slate-400 uppercase">${q.title} ${q.required ? '<span class="text-rose-500 font-extrabold">*</span>' : ''}</label>
                     ${inputsHTML}
                 </div>`;
@@ -1437,6 +1490,11 @@
 
                 let validationMsg = '';
                 customQuestions.forEach(q => {
+                    const qBlock = f.querySelector(`[data-qid="${q.id}"]`);
+                    if (qBlock && qBlock.classList.contains('hidden')) {
+                        return;
+                    }
+
                     const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${safeKey}"]`);
                     const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
                     let val = '未填';
