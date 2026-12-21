@@ -289,8 +289,22 @@
                     </button>
                     <p id="event-readonly-hint" class="hidden text-[9px] font-bold text-amber-500 text-left">ℹ️
                         活動場次由管理員設定，僅可檢視</p>
-                    <p id="helper-picker-title" class="text-xs font-bold text-slate-500 text-left">請選擇參與本次活動的協助人員（可多選）：
-                    </p>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <p id="helper-picker-title" class="text-xs font-bold text-slate-500 text-left">
+                            請選擇參與本次活動的協助人員（預設未全選）：
+                        </p>
+                        <button type="button" onclick="toggleSelectAllHelpers()" id="btn-toggle-all-helpers"
+                            class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[10px] font-black text-indigo-600 shrink-0 active:scale-95">
+                            全選
+                        </button>
+                    </div>
+
+                    <div id="helper-privacy-warning"
+                        class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[10px] text-amber-800 font-bold">
+                        ⚠️ 勾選名單中包含尚未同意個資授權的人員（標示「至個人設定授權」），請先至個人設定授權後再送出。
+                    </div>
+
                     <div id="helper-picker" class="grid grid-cols-2 gap-2.5"></div>
                     <button onclick="goToStep2()" id="btn-step1-next"
                         class="w-full py-4 rounded-2xl text-white font-black text-sm btn-ind active:scale-95 transition-all shadow-md mt-2 flex items-center justify-center gap-2">
@@ -354,7 +368,7 @@
                         </div>
                     </div>
 
-                    <!-- 個資同意條款（置於敏感個資欄位之前，作為解鎖與授權閘門） -->
+                    <!-- 個資同意條款 -->
                     <div class="space-y-1.5 pt-1">
                         <label class="text-[9px] font-black text-indigo-500 uppercase block">📋 個人資料保護告知與授權條款</label>
                         <div
@@ -474,7 +488,7 @@
 
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbxXYCpCifba8ltSrkSMJx9qF2_wNbSZN8Gm7VnOxFdc_p6PWPf8_0H4uQZ_37h2bupr/exec";
-        let curUser = null, staffRoster = [], selectedHelpers = [], selectedSurveyEvent = null;
+        let curUser = null, staffRoster = [], selectedHelpers = [], currentPickerList = [], selectedSurveyEvent = null;
 
         let realBirthdayCache = '';
         let realIdNumberCache = '';
@@ -500,7 +514,7 @@
             return ['admin', 'officer', '管理員', '幹部'].includes(normRole(u));
         }
 
-        function hasPrivacyConsent(u = curUser) {
+        function hasPrivacyConsent(u) {
             return Boolean(u?.PrivacyConsent && String(u.PrivacyConsent).toUpperCase().startsWith('YES'));
         }
 
@@ -930,6 +944,7 @@
             if (tabId === 'roster') loadRoster();
             if (tabId === 'reports') {
                 if (staffRoster.length === 0) { await loadStaffRoster(); }
+                selectedHelpers = [];
                 buildHelperPicker(); loadSurveyEvents();
             }
             if (tabId === 'records') loadPastReports();
@@ -1194,10 +1209,55 @@
             }
         }
 
+        function refreshHelperPrivacyWarning() {
+            const warnEl = document.getElementById('helper-privacy-warning');
+            const chosen = currentPickerList.filter(m => selectedHelpers.includes(getMemberKey(m)));
+            const hasUnconsented = chosen.some(m => !hasPrivacyConsent(m));
+            warnEl.classList.toggle('hidden', !hasUnconsented);
+
+            const toggleBtn = document.getElementById('btn-toggle-all-helpers');
+            if (toggleBtn) {
+                const allSelected = currentPickerList.length > 0 && selectedHelpers.length === currentPickerList.length;
+                toggleBtn.innerText = allSelected ? '取消全選' : '全選';
+            }
+        }
+
+        function toggleSelectAllHelpers() {
+            const allKeys = currentPickerList.map(m => getMemberKey(m));
+            const allSelected = allKeys.length > 0 && selectedHelpers.length === allKeys.length;
+            selectedHelpers = allSelected ? [] : allKeys;
+
+            document.querySelectorAll('#helper-picker .helper-card').forEach(card => {
+                const key = card.dataset.key;
+                const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
+                const chkBox = document.getElementById('chk-' + safeKeyId);
+                const checked = selectedHelpers.includes(key);
+                card.classList.toggle('selected', checked);
+                if (chkBox) {
+                    if (checked) {
+                        chkBox.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+                        chkBox.classList.add('bg-indigo-600', 'border-indigo-600');
+                        chkBox.classList.remove('border-slate-300');
+                    } else {
+                        chkBox.innerHTML = '';
+                        chkBox.classList.remove('bg-indigo-600', 'border-indigo-600');
+                        chkBox.classList.add('border-slate-300');
+                    }
+                }
+            });
+            refreshHelperPrivacyWarning();
+        }
+
         function buildHelperPicker() {
             const container = document.getElementById('helper-picker');
             const titleEl = document.getElementById('helper-picker-title');
-            if (staffRoster.length === 0) { container.innerHTML = '<p class="col-span-2 text-xs text-slate-400 font-bold text-center py-6">名冊載入中，請稍後再試</p>'; return; }
+            if (staffRoster.length === 0) {
+                currentPickerList = [];
+                selectedHelpers = [];
+                refreshHelperPrivacyWarning();
+                container.innerHTML = '<p class="col-span-2 text-xs text-slate-400 font-bold text-center py-6">名冊載入中，請稍後再試</p>';
+                return;
+            }
 
             const isAdminOrOfficer = isOfficerOrAdminUser();
             const isLeader = ['leader', '組長'].includes(normRole(curUser));
@@ -1206,17 +1266,18 @@
             if (!isAdminOrOfficer) {
                 if (isLeader && curUser.Instrument) {
                     targetList = staffRoster.filter(m => m.Instrument === curUser.Instrument);
-                    titleEl.innerText = `請選擇 ${curUser.Instrument} 參與本次活動的組員（可多選）：`;
+                    titleEl.innerText = `請選擇 ${curUser.Instrument} 參與本次活動的組員（預設未全選）：`;
                 } else {
                     const me = findMyStaffInfo(curUser);
-                    targetList = me ? [me] : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政' }];
-                    titleEl.innerText = `確認您的交通與用餐登記：`;
+                    targetList = me ? [me] : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政', PrivacyConsent: curUser.PrivacyConsent || 'NO' }];
+                    titleEl.innerText = `請勾選您的交通與用餐登記（預設未全選）：`;
                 }
             } else {
-                titleEl.innerText = '請選擇參與本次活動的協助人員（可多選）：';
+                titleEl.innerText = '請選擇參與本次活動的協助人員（預設未全選）：';
             }
 
-            selectedHelpers = targetList.map(m => getMemberKey(m));
+            currentPickerList = targetList;
+            selectedHelpers = [];
 
             container.innerHTML = targetList.map(m => {
                 const colors = { 音控: 'bg-blue-50 border-blue-200 text-blue-600', 錄影: 'bg-rose-50 border-rose-200 text-rose-600', 場務: 'bg-amber-50 border-amber-200 text-amber-600', 攝影: 'bg-violet-50 border-violet-200 text-violet-600', 燈光: 'bg-yellow-50 border-yellow-200 text-yellow-600' };
@@ -1225,15 +1286,19 @@
                 const initial = safeName.charAt(0) || '助';
                 const key = getMemberKey(m);
                 const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
-                return `<div class="helper-card border-2 rounded-2xl p-3.5 text-left ${col} selected" data-key="${key}" onclick="toggleHelper(this, '${key}')">
+                const consented = hasPrivacyConsent(m);
+                const badgeHtml = consented
+                    ? '<span class="text-[8px] font-black bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">已授權</span>'
+                    : '<span class="text-[8px] font-black bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">至個人設定授權</span>';
+                return `<div class="helper-card border-2 rounded-2xl p-3.5 text-left ${col}" data-key="${key}" onclick="toggleHelper(this, '${key}')">
       <div class="w-8 h-8 rounded-xl btn-ind text-white font-black text-sm flex items-center justify-center mb-2">${initial}</div>
       <p class="text-xs font-black text-slate-800">${safeName}</p>
       <p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${m.Phone ? ' ・ ' + m.Phone : ''}</p>
-      <div class="mt-2 w-4 h-4 rounded border-2 border-indigo-600 bg-indigo-600 flex items-center justify-center" id="chk-${safeKeyId}">
-        <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-      </div>
+      <div class="mt-1.5">${badgeHtml}</div>
+      <div class="mt-2 w-4 h-4 rounded border-2 border-slate-300 flex items-center justify-center" id="chk-${safeKeyId}"></div>
     </div>`;
             }).join('');
+            refreshHelperPrivacyWarning();
             lucide.createIcons();
         }
 
@@ -1251,6 +1316,7 @@
                 chkBox.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
                 chkBox.classList.add('bg-indigo-600', 'border-indigo-600'); chkBox.classList.remove('border-slate-300');
             }
+            refreshHelperPrivacyWarning();
         }
 
         function goToStep2() {
@@ -1259,11 +1325,18 @@
             const evDate = document.getElementById('survey-event-date').value.trim();
             if (!evName) return showToast('請輸入活動場次名稱', true);
             if (!evDate) return showToast('請選擇活動日期', true);
-            selectedSurveyEvent = { name: evName, date: evDate };
-            document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
+
             const sel = staffRoster.length > 0
                 ? staffRoster.filter(m => selectedHelpers.includes(getMemberKey(m)))
-                : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政' }];
+                : [curUser].filter(Boolean);
+
+            const unconsented = sel.filter(m => !hasPrivacyConsent(m));
+            if (unconsented.length > 0) {
+                return showToast(`以下人員尚未同意個資授權，請先至個人設定授權：${unconsented.map(u => u.Name).join('、')}`, true);
+            }
+
+            selectedSurveyEvent = { name: evName, date: evDate };
+            document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
             const container = document.getElementById('person-forms');
             container.innerHTML = sel.map(m => buildPersonForm(m)).join('');
             document.getElementById('wizard-step1').classList.add('hidden');
@@ -1325,13 +1398,13 @@
         <input type="tel" name="phone" value="${phone}" placeholder="未建檔，請輸入" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
       </div>
       <div class="space-y-1">
-        <label class="text-[9px] font-black text-slate-400 uppercase">生日 (年-月-日)</label>
-        <input type="text" name="birthday" value="${birthdayShow}" placeholder="請至個人設定授權" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
+        <label class="text-[9px] font-black text-slate-400 uppercase">生日 (已授權遮罩)</label>
+        <input type="text" name="birthday" value="${birthdayShow}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 outline-none text-xs font-semibold text-slate-500 cursor-not-allowed">
       </div>
     </div>
     <div class="space-y-1 text-left">
-      <label class="text-[9px] font-black text-slate-400 uppercase block">身分證字號 (辦理保險與安全名冊)</label>
-      <input type="text" name="idNumber" value="${idNumberShow}" placeholder="請至個人設定授權" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all uppercase">
+      <label class="text-[9px] font-black text-slate-400 uppercase block">身分證字號 (已授權遮罩，由後端依授權帶入)</label>
+      <input type="text" name="idNumber" value="${idNumberShow}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 outline-none text-xs font-semibold text-slate-500 cursor-not-allowed uppercase">
     </div>
 
     <div class="space-y-1.5 text-left">
@@ -1351,6 +1424,11 @@
                 const instrument = f.dataset.instrument || '行政';
                 const safeKey = f.dataset.safekey;
                 const memberKey = f.dataset.key;
+
+                const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
+                if (!hasPrivacyConsent(member)) {
+                    return showToast(`【${name}】尚未同意個資授權，請至個人設定授權後再送出`, true);
+                }
 
                 let transitSummary = [];
                 let parkingSummary = [];
@@ -1394,32 +1472,7 @@
                 }
 
                 const phoneEl = f.querySelector('input[name="phone"]');
-                const birthdayEl = f.querySelector('input[name="birthday"]');
-                const idNumberEl = f.querySelector('input[name="idNumber"]');
                 const notesEl = f.querySelector('textarea[name="notes"]');
-
-                const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
-                const origBirthday = member.Birthday ? (member.Birthday instanceof Date ? member.Birthday.toISOString().substring(0, 10) : String(member.Birthday).substring(0, 10)) : '';
-                const origIDNumber = member.ID_Number || '';
-
-                let birthdayValue = birthdayEl ? birthdayEl.value.trim() : '';
-                let idNumberValue = idNumberEl ? idNumberEl.value.trim().toUpperCase() : '';
-
-                if (birthdayValue.includes('xx-') || birthdayValue.includes('xx/')) {
-                    const origYear = origBirthday ? origBirthday.substring(0, 4) : '';
-                    birthdayValue = origYear ? birthdayValue.replace('xx', origYear) : '';
-                }
-                if (idNumberValue.includes('XXX')) {
-                    const origMiddle = origIDNumber && origIDNumber.length >= 7 ? origIDNumber.substring(4, 7) : '';
-                    idNumberValue = origMiddle ? idNumberValue.replace('XXX', origMiddle) : '';
-                }
-
-                const rosterMember = staffRoster.find(m => getMemberKey(m) === memberKey);
-                if (rosterMember) {
-                    rosterMember.Phone = phoneEl ? phoneEl.value.trim() : rosterMember.Phone;
-                    rosterMember.Birthday = birthdayValue;
-                    rosterMember.ID_Number = idNumberValue;
-                }
 
                 replies.push({
                     email,
@@ -1430,8 +1483,6 @@
                     meal: mealSummary.join(' / ') || '無',
                     customAnswers,
                     phone: phoneEl ? phoneEl.value.trim() : '',
-                    birthday: birthdayValue,
-                    idNumber: idNumberValue,
                     notes: notesEl ? notesEl.value.trim() : ''
                 });
             }
