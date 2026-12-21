@@ -1173,6 +1173,20 @@
             refreshHelperPrivacyWarning();
         }
 
+        function isSelfMember(m) {
+            if (!curUser || !m) return false;
+            const curEmail = String(curUser.Email || '').toLowerCase().trim();
+            const curName = String(curUser.Name || '').trim();
+            const curInst = String(curUser.Instrument || '').trim();
+            const mEmail = String(m.Email || '').toLowerCase().trim();
+            const mName = String(m.Name || '').trim();
+            const mInst = String(m.Instrument || '').trim();
+
+            if (curEmail && mEmail && curEmail === mEmail) return true;
+            if (curName && mName && curName === mName && (!curInst || !mInst || curInst === mInst)) return true;
+            return false;
+        }
+
         function goToStep2() {
             if (selectedHelpers.length === 0) return showToast('請至少選取一位協助人員', true);
             const evName = document.getElementById('survey-event-name').value.trim();
@@ -1180,8 +1194,12 @@
             if (!evName) return showToast('請輸入活動場次名稱', true);
             if (!evDate) return showToast('請選擇活動日期', true);
             const sel = staffRoster.length > 0 ? staffRoster.filter(m => selectedHelpers.includes(getMemberKey(m))) : [curUser].filter(Boolean);
+
             const unconsented = sel.filter(m => !hasPrivacyConsent(m));
-            if (unconsented.length > 0) return showToast(`以下人員尚未同意個資授權，請先至個人設定授權：${unconsented.map(u => u.Name).join('、')}`, true);
+            const othersUnconsented = unconsented.filter(m => !isSelfMember(m));
+            if (othersUnconsented.length > 0) {
+                return showToast(`以下人員尚未同意個資授權（僅限本人登入可單次填寫）：${othersUnconsented.map(u => u.Name).join('、')}`, true);
+            }
 
             selectedSurveyEvent = { name: evName, date: evDate };
             document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
@@ -1200,6 +1218,9 @@
             const birthdayRaw = m.Birthday ? (m.Birthday instanceof Date ? m.Birthday.toISOString().substring(0, 10) : String(m.Birthday).substring(0, 10)) : '';
             const memberKey = getMemberKey(m);
             const safeKey = memberKey.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
+
+            const isConsented = hasPrivacyConsent(m);
+            const isSelfSingleUse = !isConsented && isSelfMember(m);
 
             const dynamicQuestionsHTML = customQuestions.map(q => {
                 let inputsHTML = '';
@@ -1224,19 +1245,32 @@
                 </div>`;
             }).join('');
 
-            return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-key="${memberKey}" data-safekey="${safeKey}" data-email="${m.Email || ''}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}">
+            const singleUseBadge = isSelfSingleUse
+                ? `<span class="ml-auto text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">僅限本次使用</span>`
+                : '';
+
+            const birthdayField = isSelfSingleUse
+                ? `<input type="date" name="birthday" value="${birthdayRaw}" class="w-full px-3 py-2 rounded-xl bg-amber-50/60 border border-amber-200 outline-none text-xs font-semibold">`
+                : `<input type="text" name="birthday" value="${maskBirthday(birthdayRaw)}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed">`;
+
+            const idField = isSelfSingleUse
+                ? `<input type="text" name="idNumber" value="" placeholder="僅限本次使用，不寫入主檔" class="w-full px-3 py-2 rounded-xl bg-amber-50/60 border border-amber-200 outline-none text-xs font-semibold uppercase">`
+                : `<input type="text" name="idNumber" value="${maskID(m.ID_Number || '')}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed uppercase">`;
+
+            return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-key="${memberKey}" data-safekey="${safeKey}" data-email="${m.Email || ''}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}" data-single-use="${isSelfSingleUse ? '1' : '0'}">
     <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
       <div class="w-8 h-8 btn-ind rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0">${safeName.charAt(0) || '助'}</div>
       <div><p class="text-xs font-black text-slate-800">${safeName}</p><p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${phone ? ' ・ ' + phone : ''}</p></div>
+      ${singleUseBadge}
     </div>
     ${dynamicQuestionsHTML}
     <div class="grid grid-cols-2 gap-2 text-left">
       <div class="space-y-1"><label class="text-[9px] font-black text-slate-400 uppercase">聯絡電話</label><input type="tel" name="phone" value="${phone}" placeholder="未建檔，請輸入" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold"></div>
-      <div class="space-y-1"><label class="text-[9px] font-black text-slate-400 uppercase">生日 (已授權遮罩)</label><input type="text" name="birthday" value="${maskBirthday(birthdayRaw)}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed"></div>
+      <div class="space-y-1"><label class="text-[9px] font-black text-slate-400 uppercase">${isSelfSingleUse ? '生日 (僅限本次)' : '生日 (已授權遮罩)'}</label>${birthdayField}</div>
     </div>
     <div class="space-y-1 text-left">
-      <label class="text-[9px] font-black text-slate-400 uppercase block">身分證字號 (已授權遮罩，由後端依授權帶入)</label>
-      <input type="text" name="idNumber" value="${maskID(m.ID_Number || '')}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed uppercase">
+      <label class="text-[9px] font-black text-slate-400 uppercase block">${isSelfSingleUse ? '身分證字號 (僅限本次使用)' : '身分證字號 (已授權遮罩，由後端依授權帶入)'}</label>
+      ${idField}
     </div>
     <div class="space-y-1.5 text-left">
       <label class="text-[9px] font-black text-slate-400 uppercase">備註特殊說明</label>
@@ -1249,9 +1283,6 @@
             if (!selectedSurveyEvent?.name) return showToast('請先返回步驟一並選擇活動場次', true);
             const forms = document.querySelectorAll('#person-forms > div[data-key]');
             const replies = [];
-            const curEmail = String(curUser?.Email || '').toLowerCase().trim();
-            const curName = String(curUser?.Name || '').trim();
-            const curInst = String(curUser?.Instrument || '').trim();
 
             for (const f of forms) {
                 const email = f.dataset.email || '';
@@ -1260,11 +1291,7 @@
                 const safeKey = f.dataset.safekey;
                 const memberKey = f.dataset.key;
                 const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
-
-                const isSelf = Boolean(
-                    (curEmail && email && curEmail === String(email).toLowerCase().trim()) ||
-                    (curName && name && curName === String(name).trim() && (!curInst || curInst === instrument))
-                );
+                const isSelf = isSelfMember(Object.assign({}, member, { Email: email, Name: name, Instrument: instrument }));
 
                 let singleUseConsent = false;
                 if (!hasPrivacyConsent(member)) {
@@ -1307,14 +1334,24 @@
                 });
                 if (validationMsg) return showToast(validationMsg, true);
 
+                const phoneVal = f.querySelector('input[name="phone"]')?.value.trim() || '';
+                const birthdayVal = singleUseConsent ? (f.querySelector('input[name="birthday"]')?.value.trim() || '') : '';
+                const idNumberVal = singleUseConsent ? (f.querySelector('input[name="idNumber"]')?.value.trim().toUpperCase() || '') : '';
+                const rawNotes = f.querySelector('textarea[name="notes"]')?.value.trim() || '';
+                const notesVal = singleUseConsent
+                    ? (rawNotes.includes('[僅限本次使用]') ? rawNotes : (rawNotes ? `${rawNotes} [僅限本次使用]` : '[僅限本次使用]'))
+                    : rawNotes;
+
                 replies.push({
                     email, name, instrument,
                     transit: transitSummary.join(' / ') || '無',
                     parking: parkingSummary.join(' / ') || '無',
                     meal: mealSummary.join(' / ') || '無',
                     customAnswers,
-                    phone: f.querySelector('input[name="phone"]')?.value.trim() || '',
-                    notes: f.querySelector('textarea[name="notes"]')?.value.trim() || '',
+                    phone: phoneVal,
+                    birthday: birthdayVal,
+                    idNumber: idNumberVal,
+                    notes: notesVal,
                     singleUseConsent
                 });
             }
