@@ -239,7 +239,7 @@
                         <button onclick="closeFormBuilder()" class="text-slate-400 hover:text-slate-600"><i
                                 data-lucide="x" class="w-4 h-4"></i></button>
                     </div>
-                    <p class="text-[10px] text-slate-500 font-bold">您可以自由新增、刪除、修改題目與選項，並設定「顯示條件（依選項顯示下一區段/跳題）」：</p>
+                    <p class="text-[10px] text-slate-500 font-bold">儲存後會同步至後端 GAS，所有成員都會看到最新題目與跳題條件：</p>
 
                     <div id="builder-questions-list" class="space-y-3"></div>
 
@@ -253,8 +253,8 @@
                             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 使用原始問卷
                         </button>
                     </div>
-                    <button onclick="saveDynamicFormConfig()"
-                        class="w-full py-3 btn-ind text-white font-black text-xs rounded-xl active:scale-95 shadow-sm">儲存並套用自訂問卷</button>
+                    <button onclick="saveDynamicFormConfig()" id="btn-save-form-config"
+                        class="w-full py-3 btn-ind text-white font-black text-xs rounded-xl active:scale-95 shadow-sm">儲存並同步自訂問卷</button>
                 </div>
 
                 <!-- 步驟指示器 -->
@@ -503,31 +503,14 @@
             { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true, showIf: null }
         ];
 
-        function normRole(u) {
-            return String(u?.Role || '').trim().toLowerCase();
-        }
-
-        function isAdminUser(u = curUser) {
-            return ['admin', '管理員'].includes(normRole(u));
-        }
-
-        function isOfficerOrAdminUser(u = curUser) {
-            return ['admin', 'officer', '管理員', '幹部'].includes(normRole(u));
-        }
-
-        function hasPrivacyConsent(u) {
-            return Boolean(u?.PrivacyConsent && String(u.PrivacyConsent).toUpperCase().startsWith('YES'));
-        }
-
-        function normPhone(p) {
-            return String(p || '').replace(/\D/g, '');
-        }
+        function normRole(u) { return String(u?.Role || '').trim().toLowerCase(); }
+        function isAdminUser(u = curUser) { return ['admin', '管理員'].includes(normRole(u)); }
+        function isOfficerOrAdminUser(u = curUser) { return ['admin', 'officer', '管理員', '幹部'].includes(normRole(u)); }
+        function hasPrivacyConsent(u) { return Boolean(u?.PrivacyConsent && String(u.PrivacyConsent).toUpperCase().startsWith('YES')); }
+        function normPhone(p) { return String(p || '').replace(/\D/g, ''); }
 
         function getMemberKey(m) {
-            const inst = String(m?.Instrument || '').trim();
-            const name = String(m?.Name || '').trim();
-            const phone = normPhone(m?.Phone || '');
-            return `${inst}__${name}__${phone}`;
+            return `${String(m?.Instrument || '').trim()}__${String(m?.Name || '').trim()}__${normPhone(m?.Phone || '')}`;
         }
 
         function findMyStaffInfo(user = curUser) {
@@ -535,7 +518,6 @@
             const curInst = String(user.Instrument || '').trim();
             const curName = String(user.Name || '').trim();
             const curPhone = normPhone(user.Phone || '');
-
             return staffRoster.find(m => {
                 const mInst = String(m.Instrument || '').trim();
                 const mName = String(m.Name || '').trim();
@@ -550,23 +532,14 @@
         function maskID(id) {
             if (!id) return '';
             id = id.trim().toUpperCase();
-            if (id.length >= 7) {
-                return id.substring(0, 4) + 'xxx' + id.substring(7);
-            }
-            return id;
+            return id.length >= 7 ? id.substring(0, 4) + 'xxx' + id.substring(7) : id;
         }
 
         function maskBirthday(bday) {
             if (!bday) return '';
             const str = String(bday).trim();
-            if (str.includes('-')) {
-                const pts = str.split('-');
-                return 'xx-' + pts.slice(1).join('-');
-            }
-            if (str.includes('/')) {
-                const pts = str.split('/');
-                return 'xx/' + pts.slice(1).join('/');
-            }
+            if (str.includes('-')) return 'xx-' + str.split('-').slice(1).join('-');
+            if (str.includes('/')) return 'xx/' + str.split('/').slice(1).join('/');
             return bday;
         }
 
@@ -606,28 +579,15 @@
         }
 
         function toggleProfileEye(field) {
-            const consentChk = document.getElementById('prof-consent-chk');
-            if (!consentChk.checked) {
-                return showToast('請先勾選同意個資條款再檢視或核對資料', true);
-            }
+            if (!document.getElementById('prof-consent-chk').checked) return showToast('請先勾選同意個資條款再檢視或核對資料', true);
             if (field === 'birthday') {
                 const curVal = document.getElementById('prof-birthday').value.trim();
-                if (!isBirthdayRevealed) {
-                    if (curVal && !isMaskedText(curVal)) realBirthdayCache = curVal;
-                    isBirthdayRevealed = true;
-                } else {
-                    if (curVal && !isMaskedText(curVal)) realBirthdayCache = curVal;
-                    isBirthdayRevealed = false;
-                }
-            } else if (field === 'idNumber') {
+                if (curVal && !isMaskedText(curVal)) realBirthdayCache = curVal;
+                isBirthdayRevealed = !isBirthdayRevealed;
+            } else {
                 const curVal = document.getElementById('prof-id-number').value.trim().toUpperCase();
-                if (!isIdNumberRevealed) {
-                    if (curVal && !isMaskedText(curVal)) realIdNumberCache = curVal;
-                    isIdNumberRevealed = true;
-                } else {
-                    if (curVal && !isMaskedText(curVal)) realIdNumberCache = curVal;
-                    isIdNumberRevealed = false;
-                }
+                if (curVal && !isMaskedText(curVal)) realIdNumberCache = curVal;
+                isIdNumberRevealed = !isIdNumberRevealed;
             }
             renderProfileSensitiveInputs();
         }
@@ -635,28 +595,20 @@
         function handleSensitiveInput(field) {
             if (field === 'birthday') {
                 const val = document.getElementById('prof-birthday').value.trim();
-                if (!isMaskedText(val)) {
-                    isBirthdayRevealed = true;
-                    realBirthdayCache = val;
-                }
-            } else if (field === 'idNumber') {
+                if (!isMaskedText(val)) { isBirthdayRevealed = true; realBirthdayCache = val; }
+            } else {
                 const el = document.getElementById('prof-id-number');
                 const val = el.value.trim().toUpperCase();
                 el.value = val;
-                if (!isMaskedText(val)) {
-                    isIdNumberRevealed = true;
-                    realIdNumberCache = val;
-                }
+                if (!isMaskedText(val)) { isIdNumberRevealed = true; realIdNumberCache = val; }
             }
         }
 
         function resolveActualProfileValues() {
             const bdayInput = document.getElementById('prof-birthday').value.trim();
             const idInput = document.getElementById('prof-id-number').value.trim().toUpperCase();
-
             let birthday = isBirthdayRevealed ? bdayInput : realBirthdayCache;
             let idNumber = isIdNumberRevealed ? idInput : realIdNumberCache;
-
             if (bdayInput.includes('xx-') || bdayInput.includes('xx/')) {
                 const origYear = realBirthdayCache ? realBirthdayCache.substring(0, 4) : '';
                 birthday = origYear ? bdayInput.replace('xx', origYear) : '';
@@ -722,10 +674,8 @@
                 const u = res.userData;
                 if (isOfficerOrAdminUser(u) || String(u.Section || '').trim() === '行政組') {
                     curUser = u; localStorage.setItem('asst_user', JSON.stringify(u)); showDash();
-                } else {
-                    showToast('您的帳號無權限訪問此頁面', true);
-                }
-            } else { showToast(res.message || '登入失敗，請確認組別、姓名與密碼', true); }
+                } else showToast('您的帳號無權限訪問此頁面', true);
+            } else showToast(res.message || '登入失敗，請確認組別、姓名與密碼', true);
         }
 
         async function handleRegister() {
@@ -742,9 +692,7 @@
                 setAuthMode('login');
                 document.getElementById('l-instrument').value = instrument;
                 document.getElementById('l-name').value = name;
-            } else {
-                showToast(res.message || '申請失敗', true);
-            }
+            } else showToast(res.message || '申請失敗', true);
         }
 
         function handleLogout() { localStorage.removeItem('asst_user'); curUser = null; showLogin(); showToast('已登出'); }
@@ -762,19 +710,13 @@
             const btn = document.getElementById('btn-save-event-config');
             const eventName = evNameEl.value.trim();
             const eventDate = evDateEl.value.trim();
-
             localStorage.setItem('admin_event_name', eventName);
             localStorage.setItem('admin_event_date', eventDate);
-
             if (notify && btn) setBtnLoading(btn, true, '同步中...');
             const res = await api('saveEventConfig', { eventName, eventDate });
             if (notify && btn) setBtnLoading(btn, false);
-
-            if (res.success) {
-                if (notify) showToast('已儲存並同步活動名稱與日期！');
-            } else {
-                if (notify) showToast('已暫存於本機（後端同步異常：' + (res.message || '請確認 GAS') + '）', true);
-            }
+            if (res.success) { if (notify) showToast('已儲存並同步活動名稱與日期！'); }
+            else { if (notify) showToast('已暫存於本機（後端同步異常：' + (res.message || '請確認 GAS') + '）', true); }
         }
 
         async function showDash() {
@@ -796,28 +738,18 @@
                 document.getElementById('btn-form-builder').classList.remove('hidden');
                 saveEvBtn.classList.remove('hidden');
                 readonlyHint.classList.add('hidden');
-
-                evNameEl.readOnly = false;
-                evDateEl.readOnly = false;
-                evNameEl.disabled = false;
-                evDateEl.disabled = false;
+                evNameEl.readOnly = false; evDateEl.readOnly = false; evNameEl.disabled = false; evDateEl.disabled = false;
                 evNameEl.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
                 evDateEl.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
-                evNameEl.classList.add('bg-white');
-                evDateEl.classList.add('bg-white');
-
+                evNameEl.classList.add('bg-white'); evDateEl.classList.add('bg-white');
                 evNameEl.onchange = () => saveAdminEventConfig(false);
                 evDateEl.onchange = () => saveAdminEventConfig(false);
             } else {
                 document.getElementById('btn-form-builder').classList.add('hidden');
                 saveEvBtn.classList.add('hidden');
-                evNameEl.onchange = null;
-                evDateEl.onchange = null;
-
-                evNameEl.readOnly = true;
-                evDateEl.readOnly = true;
-                evNameEl.classList.remove('bg-white');
-                evDateEl.classList.remove('bg-white');
+                evNameEl.onchange = null; evDateEl.onchange = null;
+                evNameEl.readOnly = true; evDateEl.readOnly = true;
+                evNameEl.classList.remove('bg-white'); evDateEl.classList.remove('bg-white');
                 evNameEl.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
                 evDateEl.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
                 readonlyHint.classList.remove('hidden');
@@ -825,23 +757,18 @@
 
             const filter = document.getElementById('roster-filter');
             if (!isOfficerOrAdmin && curUser.Instrument) {
-                filter.value = curUser.Instrument;
-                filter.disabled = true;
-                filter.classList.add('bg-slate-100', 'text-slate-400');
+                filter.value = curUser.Instrument; filter.disabled = true; filter.classList.add('bg-slate-100', 'text-slate-400');
             } else {
-                filter.disabled = false;
-                filter.classList.remove('bg-slate-100', 'text-slate-400');
+                filter.disabled = false; filter.classList.remove('bg-slate-100', 'text-slate-400');
             }
 
             await loadStaffRoster();
             const latestMe = findMyStaffInfo(curUser);
-
             if (!hasPrivacyConsent(latestMe)) {
                 switchTab('profile');
                 showToast('請先閱讀個資條款並勾選同意，即可核對或建檔個人資料', true);
                 return;
             }
-
             switchTab('roster');
         }
 
@@ -852,7 +779,6 @@
                     .filter(p => p.id !== q.id && (p.type === 'checkbox' || p.type === 'radio'))
                     .map(p => `<option value="${p.id}" ${q.showIf?.qid === p.id ? 'selected' : ''}>${p.title}</option>`)
                     .join('');
-
                 return `
                 <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 space-y-2 text-left" data-qid="${q.id}">
                     <div class="flex justify-between items-center">
@@ -878,49 +804,34 @@
                         <input type="text" class="q-options-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" value="${(q.options || []).join(', ')}">
                     </div>
                     <div class="space-y-1 bg-indigo-50/60 p-2 rounded-xl border border-indigo-100">
-                        <label class="text-[8px] font-black text-indigo-600 uppercase">顯示條件（選了某個選項才出現，留空永遠顯示）</label>
+                        <label class="text-[8px] font-black text-indigo-600 uppercase">顯示條件（多選用逗號分隔，符合任一即顯示；留空永遠顯示）</label>
                         <div class="flex gap-1.5">
                             <select class="q-cond-qid flex-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-bold">
                                 <option value="">永遠顯示</option>
                                 ${parentOptions}
                             </select>
                             <input type="text" class="q-cond-val flex-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold"
-                                placeholder="觸發選項（多選請用逗號分隔，例：去程搭車, 回程搭車）" value="${q.showIf?.value || ''}">
+                                placeholder="例：去程搭車, 回程搭車" value="${q.showIf?.value || ''}">
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 pt-1">
                         <input type="checkbox" class="q-required-check w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer" ${q.required ? 'checked' : ''}>
                         <label class="text-[9px] font-black text-slate-500 uppercase cursor-pointer select-none">此題目為必填 (Required)</label>
                     </div>
-                </div>
-            `;
+                </div>`;
             }).join('');
             document.getElementById('form-builder-panel').classList.remove('hidden');
             lucide.createIcons();
         }
 
-        function closeFormBuilder() {
-            document.getElementById('form-builder-panel').classList.add('hidden');
-        }
-
+        function closeFormBuilder() { document.getElementById('form-builder-panel').classList.add('hidden'); }
         function addBuilderQuestion() {
-            customQuestions.push({
-                id: 'q_' + Date.now(),
-                title: '新題目',
-                type: 'checkbox',
-                options: ['選項A', '選項B'],
-                required: false,
-                showIf: null
-            });
+            customQuestions.push({ id: 'q_' + Date.now(), title: '新題目', type: 'checkbox', options: ['選項A', '選項B'], required: false, showIf: null });
             openFormBuilder();
         }
+        function removeBuilderQuestion(idx) { customQuestions.splice(idx, 1); openFormBuilder(); }
 
-        function removeBuilderQuestion(idx) {
-            customQuestions.splice(idx, 1);
-            openFormBuilder();
-        }
-
-        function saveDynamicFormConfig() {
+        async function saveDynamicFormConfig() {
             const container = document.getElementById('builder-questions-list');
             const cards = container.querySelectorAll('[data-qid]');
             const newQ = [];
@@ -932,59 +843,61 @@
                 const required = !!card.querySelector('.q-required-check')?.checked;
                 const condQid = card.querySelector('.q-cond-qid')?.value || '';
                 const condVal = card.querySelector('.q-cond-val')?.value.trim() || '';
-                newQ.push({
-                    id: card.dataset.qid,
-                    title,
-                    type,
-                    options,
-                    required,
-                    showIf: (condQid && condVal) ? { qid: condQid, value: condVal } : null
-                });
+                newQ.push({ id: card.dataset.qid, title, type, options, required, showIf: (condQid && condVal) ? { qid: condQid, value: condVal } : null });
             });
+
             customQuestions = newQ;
             localStorage.setItem('custom_dynamic_questions', JSON.stringify(customQuestions));
+
+            const btn = document.getElementById('btn-save-form-config');
+            setBtnLoading(btn, true, '同步中...');
+            const res = await api('saveFormConfig', { questions: newQ });
+            setBtnLoading(btn, false);
+
             closeFormBuilder();
-            showToast('自訂問卷題目與跳題條件已成功儲存！');
+            if (res.success) showToast('自訂問卷已同步至後端！所有人皆會看到最新題目');
+            else showToast('已暫存於本機（後端同步失敗：' + (res.message || '請確認 GAS 部署') + '）', true);
+        }
+
+        async function loadFormConfig() {
+            const res = await api('getFormConfig', {});
+            if (res.success && Array.isArray(res.questions) && res.questions.length > 0) {
+                customQuestions = res.questions;
+                localStorage.setItem('custom_dynamic_questions', JSON.stringify(customQuestions));
+            }
         }
 
         function resetToDefaultQuestions() {
             customQuestions = [
-                { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['自行開車', '去程搭車', '回程搭車'], required: true, showIf: null },
+                { id: 'q_transit', title: '🚘 交通方式', type: 'checkbox', options: ['來回搭車', '去程搭車', '回程搭車', '自行前往'], required: true, showIf: null },
                 { id: 'q_parking', title: '🅿️ 停車需求（車牌號碼）', type: 'text', options: [''], required: false, showIf: { qid: 'q_transit', value: '自行開車' } },
-                { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['用餐', '不用餐/自備'], required: true, showIf: null },
+                { id: 'q_meal', title: '🍱 膳食調查', type: 'checkbox', options: ['需要', '不需要'], required: true, showIf: null },
                 { id: 'q_meal_type', title: '🥗 葷素偏好（區段）', type: 'radio', options: ['葷食', '蛋奶素', '全素'], required: true, showIf: { qid: 'q_meal', value: '用餐' } },
-                { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要點心', '不用點心'], required: true, showIf: null }
+                { id: 'q_snack', title: '🍡 點心需求', type: 'radio', options: ['需要', '不需要'], required: true, showIf: null }
             ];
             openFormBuilder();
-            showToast('已恢復原始問卷模板，請記得按「儲存」套用');
+            showToast('已恢復原始問卷模板，請記得按「儲存並同步」');
         }
 
         function updateConditionalQuestions(safeKey) {
             const form = document.querySelector(`#person-forms > div[data-safekey="${safeKey}"]`);
             if (!form) return;
-
-               form.querySelectorAll('[data-cond-qid]').forEach(block => {
-               const parentQid = block.dataset.condQid;
-               // 支援半形逗號、全形逗號、頓號分隔多個選項
-               const targetVals = (block.dataset.condVal || '')
-            .split(/[,，、]/)
-            .map(s => s.trim())
-            .filter(Boolean);
-
-             const parentInputs = form.querySelectorAll(`[name="dyn_${parentQid}_${safeKey}"]`);
-             const matched = Array.from(parentInputs).some(el => el.checked && targetVals.includes(el.value));
-
-              if (matched) {
-                 block.classList.remove('hidden');
-              } else {
-                 block.classList.add('hidden');
-                 block.querySelectorAll('input, textarea').forEach(inp => {
-                    if (inp.type === 'checkbox' || inp.type === 'radio') inp.checked = false;
-                    else inp.value = '';
-                   });
-                  }
+            form.querySelectorAll('[data-cond-qid]').forEach(block => {
+                const parentQid = block.dataset.condQid;
+                const targetVals = (block.dataset.condVal || '').split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+                const parentInputs = form.querySelectorAll(`[name="dyn_${parentQid}_${safeKey}"]`);
+                const matched = Array.from(parentInputs).some(el => el.checked && targetVals.includes(el.value));
+                if (matched) {
+                    block.classList.remove('hidden');
+                } else {
+                    block.classList.add('hidden');
+                    block.querySelectorAll('input, textarea').forEach(inp => {
+                        if (inp.type === 'checkbox' || inp.type === 'radio') inp.checked = false;
+                        else inp.value = '';
                     });
                 }
+            });
+        }
 
         async function switchTab(tabId) {
             document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
@@ -994,6 +907,7 @@
             lucide.createIcons();
             if (tabId === 'roster') loadRoster();
             if (tabId === 'reports') {
+                await loadFormConfig();
                 if (staffRoster.length === 0) { await loadStaffRoster(); }
                 selectedHelpers = [];
                 buildHelperPicker(); loadSurveyEvents();
@@ -1012,42 +926,27 @@
 
             if (isConsented) {
                 lockNotice.classList.add('hidden');
-                bdayEl.disabled = false;
-                idEl.disabled = false;
-                bdayBtn.disabled = false;
-                idBtn.disabled = false;
+                bdayEl.disabled = false; idEl.disabled = false; bdayBtn.disabled = false; idBtn.disabled = false;
                 bdayEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
                 idEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
-                bdayEl.classList.add('bg-white');
-                idEl.classList.add('bg-white');
-
+                bdayEl.classList.add('bg-white'); idEl.classList.add('bg-white');
                 phoneEl.value = myInfo.Phone || '';
                 let birthday = '';
                 if (myInfo.Birthday) {
-                    birthday = myInfo.Birthday instanceof Date
-                        ? myInfo.Birthday.toISOString().substring(0, 10)
-                        : String(myInfo.Birthday).substring(0, 10);
+                    birthday = myInfo.Birthday instanceof Date ? myInfo.Birthday.toISOString().substring(0, 10) : String(myInfo.Birthday).substring(0, 10);
                 }
                 realBirthdayCache = birthday;
                 realIdNumberCache = String(myInfo.ID_Number || '').trim().toUpperCase();
-                isBirthdayRevealed = false;
-                isIdNumberRevealed = false;
+                isBirthdayRevealed = false; isIdNumberRevealed = false;
                 renderProfileSensitiveInputs();
             } else {
                 lockNotice.classList.remove('hidden');
                 phoneEl.value = myInfo.Phone || '';
-                realBirthdayCache = '';
-                realIdNumberCache = '';
-                isBirthdayRevealed = false;
-                isIdNumberRevealed = false;
-                bdayEl.value = '';
-                idEl.value = '';
-                bdayEl.disabled = true;
-                idEl.disabled = true;
-                bdayBtn.disabled = true;
-                idBtn.disabled = true;
-                bdayEl.classList.remove('bg-white');
-                idEl.classList.remove('bg-white');
+                realBirthdayCache = ''; realIdNumberCache = '';
+                isBirthdayRevealed = false; isIdNumberRevealed = false;
+                bdayEl.value = ''; idEl.value = '';
+                bdayEl.disabled = true; idEl.disabled = true; bdayBtn.disabled = true; idBtn.disabled = true;
+                bdayEl.classList.remove('bg-white'); idEl.classList.remove('bg-white');
                 bdayEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
                 idEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
                 document.getElementById('prof-bday-hint').innerText = '需先同意條款';
@@ -1070,16 +969,13 @@
             if (!curUser) return;
             if (staffRoster.length === 0) { await loadStaffRoster(); }
             const myInfo = findMyStaffInfo(curUser);
-
             document.getElementById('prof-name-email').innerText = `${myInfo.Name || curUser.Name} (${myInfo.Phone || curUser.Phone || '未填電話'})`;
             document.getElementById('prof-section-inst').innerText = `${myInfo.Section || curUser.Section || '行政組'} / ${myInfo.Instrument || curUser.Instrument || '協助人員'}`;
             document.getElementById('prof-password').value = '';
             document.getElementById('prof-verify-msg').innerText = '';
-
             const consentStatusEl = document.getElementById('prof-consent-status');
             const consentChk = document.getElementById('prof-consent-chk');
             const hasConsented = hasPrivacyConsent(myInfo);
-
             if (hasConsented) {
                 consentStatusEl.innerText = `已同意 (${String(myInfo.PrivacyConsent)})`;
                 consentStatusEl.className = "bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-black";
@@ -1090,7 +986,6 @@
                 consentStatusEl.className = "bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[8px] font-black";
                 consentChk.checked = false;
             }
-
             applyProfileConsentState(hasConsented, myInfo);
             lucide.createIcons();
         }
@@ -1099,35 +994,18 @@
             if (!curUser) return;
             const consentChk = document.getElementById('prof-consent-chk').checked;
             const msgEl = document.getElementById('prof-verify-msg');
-            if (!consentChk) {
-                return showToast('請先勾選同意個資條款再進行核對', true);
-            }
-
+            if (!consentChk) return showToast('請先勾選同意個資條款再進行核對', true);
             const { birthday, idNumber } = resolveActualProfileValues();
             if (!birthday || !idNumber) {
                 msgEl.className = 'text-[10px] font-bold text-rose-600';
                 msgEl.innerText = '請先輸入或展開出生年月日與身分證字號再核對';
                 return;
             }
-
             const btn = document.getElementById('btn-verify-profile');
             setBtnLoading(btn, true, '核對中...');
-            const res = await api('verifyStaffProfile', {
-                email: curUser.Email || '',
-                name: curUser.Name,
-                instrument: curUser.Instrument,
-                origPhone: curUser.Phone,
-                birthday,
-                idNumber
-            });
+            const res = await api('verifyStaffProfile', { email: curUser.Email || '', name: curUser.Name, instrument: curUser.Instrument, origPhone: curUser.Phone, birthday, idNumber });
             setBtnLoading(btn, false);
-
-            if (!res.success) {
-                msgEl.className = 'text-[10px] font-bold text-rose-600';
-                msgEl.innerText = res.message || '核對失敗';
-                return;
-            }
-
+            if (!res.success) { msgEl.className = 'text-[10px] font-bold text-rose-600'; msgEl.innerText = res.message || '核對失敗'; return; }
             if (res.allMatch) {
                 msgEl.className = 'text-[10px] font-bold text-emerald-600';
                 msgEl.innerText = '✓ 核對正確！出生年月日與身分證字號皆與資料庫建檔相符';
@@ -1146,66 +1024,31 @@
             const password = document.getElementById('prof-password').value.trim();
             const consentChk = document.getElementById('prof-consent-chk').checked;
             const msgEl = document.getElementById('prof-verify-msg');
-
             const myInfo = findMyStaffInfo(curUser);
             const hadConsented = hasPrivacyConsent(myInfo);
             const { birthday, idNumber } = resolveActualProfileValues();
-
-            if ((birthday || idNumber) && !consentChk) {
-                return showToast('請先勾選同意個資條款，才能儲存生日與身分證字號', true);
-            }
-
-            if (hadConsented && !consentChk) {
-                return showToast('您已取消個資同意；如需撤回授權或刪除個資，請聯繫幹部協助處理', true);
-            }
-
-            const privacyConsent = consentChk ? 'YES' : 'NO';
+            if ((birthday || idNumber) && !consentChk) return showToast('請先勾選同意個資條款，才能儲存生日與身分證字號', true);
+            if (hadConsented && !consentChk) return showToast('您已取消個資同意；如需撤回授權或刪除個資，請聯繫幹部協助處理', true);
 
             setBtnLoading(btn, true, '正在儲存...');
-            const res = await api('saveStaff', {
-                email: curUser.Email || '',
-                name: curUser.Name,
-                instrument: curUser.Instrument,
-                origPhone: curUser.Phone,
-                phone,
-                birthday,
-                idNumber,
-                password,
-                privacyConsent
-            });
+            const res = await api('saveStaff', { email: curUser.Email || '', name: curUser.Name, instrument: curUser.Instrument, origPhone: curUser.Phone, phone, birthday, idNumber, password, privacyConsent: consentChk ? 'YES' : 'NO' });
             setBtnLoading(btn, false);
-
             if (res.success) {
                 showToast('個人設定與同意書已儲存成功！');
-                msgEl.className = 'text-[10px] font-bold text-emerald-600';
-                msgEl.innerText = '✓ 個人設定已更新並儲存';
+                msgEl.className = 'text-[10px] font-bold text-emerald-600'; msgEl.innerText = '✓ 個人設定已更新並儲存';
                 curUser.Phone = phone;
                 if (consentChk) {
-                    curUser.Birthday = birthday;
-                    curUser.ID_Number = idNumber;
-                    if (!hadConsented) {
-                        const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
-                        curUser.PrivacyConsent = `YES (${nowStr})`;
-                    }
-                } else {
-                    curUser.PrivacyConsent = 'NO';
-                }
+                    curUser.Birthday = birthday; curUser.ID_Number = idNumber;
+                    if (!hadConsented) curUser.PrivacyConsent = `YES (${new Date().toISOString().replace('T', ' ').substring(0, 16)})`;
+                } else curUser.PrivacyConsent = 'NO';
                 localStorage.setItem('asst_user', JSON.stringify(curUser));
-                await loadStaffRoster();
-                loadMyProfile();
-            } else {
-                showToast(res.message || '儲存失敗', true);
-            }
+                await loadStaffRoster(); loadMyProfile();
+            } else showToast(res.message || '儲存失敗', true);
         }
 
         async function loadStaffRoster() {
-            const res = await api('getStaffList', {
-                requesterName: curUser?.Name || '',
-                requesterInstrument: curUser?.Instrument || '',
-                requesterPhone: curUser?.Phone || '',
-                requesterRole: curUser?.Role || ''
-            });
-            if (res.success && Array.isArray(res.data)) { staffRoster = res.data; }
+            const res = await api('getStaffList', { requesterName: curUser?.Name || '', requesterInstrument: curUser?.Instrument || '', requesterPhone: curUser?.Phone || '', requesterRole: curUser?.Role || '' });
+            if (res.success && Array.isArray(res.data)) staffRoster = res.data;
         }
 
         async function loadRoster() {
@@ -1215,21 +1058,13 @@
             const group = document.getElementById('roster-filter').value;
             let list = group === 'all' ? staffRoster : staffRoster.filter(m => m.Instrument === group);
             if (list.length === 0) { listEl.innerHTML = '<div class="py-8 text-center text-xs font-bold text-slate-400">此組別查無成員</div>'; return; }
-
-            listEl.innerHTML = list.map(m => {
-                const safeName = String(m.Name || '成員');
-                const safePhone = String(m.Phone || '未填');
-                const instrument = String(m.Instrument || '行政');
-                return `<div class="glass border border-slate-100 p-4 rounded-2xl flex justify-between items-center shadow-sm text-left">
+            listEl.innerHTML = list.map(m => `<div class="glass border border-slate-100 p-4 rounded-2xl flex justify-between items-center shadow-sm text-left">
       <div>
-        <p class="text-xs font-black text-slate-800">${safeName} <span class="text-[9px] text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">${instrument}</span></p>
-        <p class="text-[10px] text-slate-500 font-semibold mt-1">📞 ${safePhone}</p>
+        <p class="text-xs font-black text-slate-800">${String(m.Name || '成員')} <span class="text-[9px] text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">${String(m.Instrument || '行政')}</span></p>
+        <p class="text-[10px] text-slate-500 font-semibold mt-1">📞 ${String(m.Phone || '未填')}</p>
       </div>
-      <div class="text-[9px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-xl">
-        ${m.Role || '成員'}
-      </div>
-    </div>`;
-            }).join('');
+      <div class="text-[9px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-xl">${m.Role || '成員'}</div>
+    </div>`).join('');
             lucide.createIcons();
         }
 
@@ -1237,47 +1072,32 @@
             const nameInput = document.getElementById('survey-event-name');
             const dateInput = document.getElementById('survey-event-date');
             const isAdmin = isAdminUser();
-
             const localName = localStorage.getItem('admin_event_name') || '';
             const localDate = localStorage.getItem('admin_event_date') || new Date().toISOString().substring(0, 10);
             if (nameInput) nameInput.value = localName || (isAdmin ? '' : '讀取中...');
             if (dateInput) dateInput.value = localDate;
-
             const res = await api('getEventConfig', {});
             if (res.success) {
                 const eventName = res.eventName || (isAdmin ? localName : '');
                 const eventDate = res.eventDate || localDate;
-
                 if (eventName) localStorage.setItem('admin_event_name', eventName);
                 if (eventDate) localStorage.setItem('admin_event_date', eventDate);
-
-                if (nameInput) {
-                    nameInput.value = eventName || (isAdmin ? '' : '尚未設定');
-                }
-                if (dateInput) {
-                    dateInput.value = eventDate;
-                }
+                if (nameInput) nameInput.value = eventName || (isAdmin ? '' : '尚未設定');
+                if (dateInput) dateInput.value = eventDate;
             }
         }
 
         function refreshHelperPrivacyWarning() {
             const warnEl = document.getElementById('helper-privacy-warning');
             const chosen = currentPickerList.filter(m => selectedHelpers.includes(getMemberKey(m)));
-            const hasUnconsented = chosen.some(m => !hasPrivacyConsent(m));
-            warnEl.classList.toggle('hidden', !hasUnconsented);
-
+            warnEl.classList.toggle('hidden', !chosen.some(m => !hasPrivacyConsent(m)));
             const toggleBtn = document.getElementById('btn-toggle-all-helpers');
-            if (toggleBtn) {
-                const allSelected = currentPickerList.length > 0 && selectedHelpers.length === currentPickerList.length;
-                toggleBtn.innerText = allSelected ? '取消全選' : '全選';
-            }
+            if (toggleBtn) toggleBtn.innerText = (currentPickerList.length > 0 && selectedHelpers.length === currentPickerList.length) ? '取消全選' : '全選';
         }
 
         function toggleSelectAllHelpers() {
             const allKeys = currentPickerList.map(m => getMemberKey(m));
-            const allSelected = allKeys.length > 0 && selectedHelpers.length === allKeys.length;
-            selectedHelpers = allSelected ? [] : allKeys;
-
+            selectedHelpers = (allKeys.length > 0 && selectedHelpers.length === allKeys.length) ? [] : allKeys;
             document.querySelectorAll('#helper-picker .helper-card').forEach(card => {
                 const key = card.dataset.key;
                 const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
@@ -1285,15 +1105,8 @@
                 const checked = selectedHelpers.includes(key);
                 card.classList.toggle('selected', checked);
                 if (chkBox) {
-                    if (checked) {
-                        chkBox.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
-                        chkBox.classList.add('bg-indigo-600', 'border-indigo-600');
-                        chkBox.classList.remove('border-slate-300');
-                    } else {
-                        chkBox.innerHTML = '';
-                        chkBox.classList.remove('bg-indigo-600', 'border-indigo-600');
-                        chkBox.classList.add('border-slate-300');
-                    }
+                    chkBox.innerHTML = checked ? '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '';
+                    chkBox.classList.toggle('bg-indigo-600', checked); chkBox.classList.toggle('border-indigo-600', checked); chkBox.classList.toggle('border-slate-300', !checked);
                 }
             });
             refreshHelperPrivacyWarning();
@@ -1303,16 +1116,12 @@
             const container = document.getElementById('helper-picker');
             const titleEl = document.getElementById('helper-picker-title');
             if (staffRoster.length === 0) {
-                currentPickerList = [];
-                selectedHelpers = [];
-                refreshHelperPrivacyWarning();
+                currentPickerList = []; selectedHelpers = []; refreshHelperPrivacyWarning();
                 container.innerHTML = '<p class="col-span-2 text-xs text-slate-400 font-bold text-center py-6">名冊載入中，請稍後再試</p>';
                 return;
             }
-
             const isAdminOrOfficer = isOfficerOrAdminUser();
             const isLeader = ['leader', '組長'].includes(normRole(curUser));
-
             let targetList = staffRoster;
             if (!isAdminOrOfficer) {
                 if (isLeader && curUser.Instrument) {
@@ -1323,9 +1132,7 @@
                     targetList = me ? [me] : [{ Name: curUser.Name, Phone: curUser.Phone || '', Instrument: curUser.Instrument || '行政', PrivacyConsent: curUser.PrivacyConsent || 'NO' }];
                     titleEl.innerText = `請勾選您的交通與用餐登記（預設未全選）：`;
                 }
-            } else {
-                titleEl.innerText = '請選擇參與本次活動的協助人員（預設未全選）：';
-            }
+            } else titleEl.innerText = '請選擇參與本次活動的協助人員（預設未全選）：';
 
             currentPickerList = targetList;
             selectedHelpers = [];
@@ -1334,15 +1141,13 @@
                 const colors = { 音控: 'bg-blue-50 border-blue-200 text-blue-600', 錄影: 'bg-rose-50 border-rose-200 text-rose-600', 場務: 'bg-amber-50 border-amber-200 text-amber-600', 攝影: 'bg-violet-50 border-violet-200 text-violet-600', 燈光: 'bg-yellow-50 border-yellow-200 text-yellow-600' };
                 const col = colors[m.Instrument] || 'bg-slate-50 border-slate-200 text-slate-600';
                 const safeName = String(m.Name || '助');
-                const initial = safeName.charAt(0) || '助';
                 const key = getMemberKey(m);
                 const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
-                const consented = hasPrivacyConsent(m);
-                const badgeHtml = consented
+                const badgeHtml = hasPrivacyConsent(m)
                     ? '<span class="text-[8px] font-black bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">已授權</span>'
                     : '<span class="text-[8px] font-black bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">至個人設定授權</span>';
                 return `<div class="helper-card border-2 rounded-2xl p-3.5 text-left ${col}" data-key="${key}" onclick="toggleHelper(this, '${key}')">
-      <div class="w-8 h-8 rounded-xl btn-ind text-white font-black text-sm flex items-center justify-center mb-2">${initial}</div>
+      <div class="w-8 h-8 rounded-xl btn-ind text-white font-black text-sm flex items-center justify-center mb-2">${safeName.charAt(0) || '助'}</div>
       <p class="text-xs font-black text-slate-800">${safeName}</p>
       <p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${m.Phone ? ' ・ ' + m.Phone : ''}</p>
       <div class="mt-1.5">${badgeHtml}</div>
@@ -1358,12 +1163,10 @@
             const safeKeyId = key.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
             const chkBox = document.getElementById('chk-' + safeKeyId);
             if (idx > -1) {
-                selectedHelpers.splice(idx, 1);
-                card.classList.remove('selected');
+                selectedHelpers.splice(idx, 1); card.classList.remove('selected');
                 chkBox.innerHTML = ''; chkBox.classList.remove('bg-indigo-600', 'border-indigo-600'); chkBox.classList.add('border-slate-300');
             } else {
-                selectedHelpers.push(key);
-                card.classList.add('selected');
+                selectedHelpers.push(key); card.classList.add('selected');
                 chkBox.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
                 chkBox.classList.add('bg-indigo-600', 'border-indigo-600'); chkBox.classList.remove('border-slate-300');
             }
@@ -1376,40 +1179,25 @@
             const evDate = document.getElementById('survey-event-date').value.trim();
             if (!evName) return showToast('請輸入活動場次名稱', true);
             if (!evDate) return showToast('請選擇活動日期', true);
-
-            const sel = staffRoster.length > 0
-                ? staffRoster.filter(m => selectedHelpers.includes(getMemberKey(m)))
-                : [curUser].filter(Boolean);
-
+            const sel = staffRoster.length > 0 ? staffRoster.filter(m => selectedHelpers.includes(getMemberKey(m))) : [curUser].filter(Boolean);
             const unconsented = sel.filter(m => !hasPrivacyConsent(m));
-            if (unconsented.length > 0) {
-                return showToast(`以下人員尚未同意個資授權，請先至個人設定授權：${unconsented.map(u => u.Name).join('、')}`, true);
-            }
+            if (unconsented.length > 0) return showToast(`以下人員尚未同意個資授權，請先至個人設定授權：${unconsented.map(u => u.Name).join('、')}`, true);
 
             selectedSurveyEvent = { name: evName, date: evDate };
             document.getElementById('step2-event-lbl').innerText = `${evName}（${evDate}）`;
-            const container = document.getElementById('person-forms');
-            container.innerHTML = sel.map(m => buildPersonForm(m)).join('');
-            sel.forEach(m => {
-                const safeKey = getMemberKey(m).replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
-                updateConditionalQuestions(safeKey);
-            });
+            document.getElementById('person-forms').innerHTML = sel.map(m => buildPersonForm(m)).join('');
+            sel.forEach(m => updateConditionalQuestions(getMemberKey(m).replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_')));
             document.getElementById('wizard-step1').classList.add('hidden');
             document.getElementById('wizard-step2').classList.remove('hidden');
-            setStepVisual(2);
-            lucide.createIcons();
+            setStepVisual(2); lucide.createIcons();
         }
 
         function buildPersonForm(m) {
-            const roleColors = { 音控: 'border-blue-200', 錄影: 'border-rose-200', 場務: 'border-amber-200' };
+            const roleColors = { 行政: 'border-blue-200', 導聆: 'border-rose-200', 場務: 'border-amber-200' };
             const borderCls = roleColors[m.Instrument] || 'border-slate-200';
             const safeName = String(m.Name || '助');
-            const initial = safeName.charAt(0) || '助';
             const phone = m.Phone || '';
             const birthdayRaw = m.Birthday ? (m.Birthday instanceof Date ? m.Birthday.toISOString().substring(0, 10) : String(m.Birthday).substring(0, 10)) : '';
-            const idNumberRaw = m.ID_Number || '';
-            const birthdayShow = maskBirthday(birthdayRaw);
-            const idNumberShow = maskID(idNumberRaw);
             const memberKey = getMemberKey(m);
             const safeKey = memberKey.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_]/g, '_');
 
@@ -1419,24 +1207,18 @@
                     inputsHTML = `<div class="flex flex-wrap gap-4 pt-0.5">` + (q.options || []).map(opt => `
                         <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600">
                             <input type="checkbox" name="dyn_${q.id}_${safeKey}" value="${opt}" onchange="updateConditionalQuestions('${safeKey}')" class="accent-indigo-600 w-4 h-4 rounded"> ${opt}
-                        </label>
-                    `).join('') + `</div>`;
+                        </label>`).join('') + `</div>`;
                 } else if (q.type === 'radio') {
                     inputsHTML = `<div class="grid grid-cols-2 gap-2">` + (q.options || []).map((opt, i) => `
                         <label class="flex-1 text-center py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-[10px] font-black text-slate-600 hover:bg-amber-50 hover:border-amber-300 transition-all has-[:checked]:bg-amber-600 has-[:checked]:text-white has-[:checked]:border-amber-600">
-                            <input type="radio" name="dyn_${q.id}_${safeKey}" value="${opt}" ${i === 0 ? 'checked' : ''} onchange="updateConditionalQuestions('${safeKey}')" class="sr-only">
-                            ${opt}
-                        </label>
-                    `).join('') + `</div>`;
-                } else if (q.type === 'text') {
+                            <input type="radio" name="dyn_${q.id}_${safeKey}" value="${opt}" ${i === 0 ? 'checked' : ''} onchange="updateConditionalQuestions('${safeKey}')" class="sr-only"> ${opt}
+                        </label>`).join('') + `</div>`;
+                } else {
                     inputsHTML = `<input type="text" name="dyn_${q.id}_${safeKey}" placeholder="請填寫..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">`;
                 }
-
                 const hasCond = Boolean(q.showIf && q.showIf.qid && q.showIf.value);
                 const condAttrs = hasCond ? `data-cond-qid="${q.showIf.qid}" data-cond-val="${q.showIf.value}"` : '';
-
-                return `
-                <div class="space-y-1.5 text-left ${hasCond ? 'hidden bg-indigo-50/40 p-2.5 rounded-2xl border border-indigo-100' : ''}" data-qid="${q.id}" ${condAttrs}>
+                return `<div class="space-y-1.5 text-left ${hasCond ? 'hidden bg-indigo-50/40 p-2.5 rounded-2xl border border-indigo-100' : ''}" data-qid="${q.id}" ${condAttrs}>
                     <label class="text-[9px] font-black text-slate-400 uppercase">${q.title} ${q.required ? '<span class="text-rose-500 font-extrabold">*</span>' : ''}</label>
                     ${inputsHTML}
                 </div>`;
@@ -1444,30 +1226,21 @@
 
             return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-key="${memberKey}" data-safekey="${safeKey}" data-email="${m.Email || ''}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}">
     <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
-      <div class="w-8 h-8 btn-ind rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0">${initial}</div>
+      <div class="w-8 h-8 btn-ind rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0">${safeName.charAt(0) || '助'}</div>
       <div><p class="text-xs font-black text-slate-800">${safeName}</p><p class="text-[9px] font-bold text-slate-400">${m.Instrument || '行政'}${phone ? ' ・ ' + phone : ''}</p></div>
     </div>
-    
     ${dynamicQuestionsHTML}
-
     <div class="grid grid-cols-2 gap-2 text-left">
-      <div class="space-y-1">
-        <label class="text-[9px] font-black text-slate-400 uppercase">聯絡電話</label>
-        <input type="tel" name="phone" value="${phone}" placeholder="未建檔，請輸入" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 transition-all">
-      </div>
-      <div class="space-y-1">
-        <label class="text-[9px] font-black text-slate-400 uppercase">生日 (已授權遮罩)</label>
-        <input type="text" name="birthday" value="${birthdayShow}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 outline-none text-xs font-semibold text-slate-500 cursor-not-allowed">
-      </div>
+      <div class="space-y-1"><label class="text-[9px] font-black text-slate-400 uppercase">聯絡電話</label><input type="tel" name="phone" value="${phone}" placeholder="未建檔，請輸入" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold"></div>
+      <div class="space-y-1"><label class="text-[9px] font-black text-slate-400 uppercase">生日 (已授權遮罩)</label><input type="text" name="birthday" value="${maskBirthday(birthdayRaw)}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed"></div>
     </div>
     <div class="space-y-1 text-left">
       <label class="text-[9px] font-black text-slate-400 uppercase block">身分證字號 (已授權遮罩，由後端依授權帶入)</label>
-      <input type="text" name="idNumber" value="${idNumberShow}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 outline-none text-xs font-semibold text-slate-500 cursor-not-allowed uppercase">
+      <input type="text" name="idNumber" value="${maskID(m.ID_Number || '')}" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed uppercase">
     </div>
-
     <div class="space-y-1.5 text-left">
       <label class="text-[9px] font-black text-slate-400 uppercase">備註特殊說明</label>
-      <textarea name="notes" rows="1" placeholder="如飲料去冰、海鮮過敏等" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold focus:border-indigo-400 resize-none"></textarea>
+      <textarea name="notes" rows="1" placeholder="如飲料去冰、海鮮過敏等" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold resize-none"></textarea>
     </div>
   </div>`;
         }
@@ -1482,100 +1255,61 @@
                 const instrument = f.dataset.instrument || '行政';
                 const safeKey = f.dataset.safekey;
                 const memberKey = f.dataset.key;
-
                 const member = staffRoster.find(m => getMemberKey(m) === memberKey) || {};
-                if (!hasPrivacyConsent(member)) {
-                    return showToast(`【${name}】尚未同意個資授權，請至個人設定授權後再送出`, true);
-                }
+                if (!hasPrivacyConsent(member)) return showToast(`【${name}】尚未同意個資授權，請至個人設定授權後再送出`, true);
 
-                let transitSummary = [];
-                let parkingSummary = [];
-                let mealSummary = [];
-                let customAnswers = {};
-
-                let validationMsg = '';
+                let transitSummary = [], parkingSummary = [], mealSummary = [], customAnswers = {}, validationMsg = '';
                 customQuestions.forEach(q => {
                     const qBlock = f.querySelector(`[data-qid="${q.id}"]`);
-                    if (qBlock && qBlock.classList.contains('hidden')) {
-                        return;
-                    }
-
+                    if (qBlock && qBlock.classList.contains('hidden')) return;
                     const inputs = f.querySelectorAll(`[name="dyn_${q.id}_${safeKey}"]`);
                     const cleanTitle = q.title.replace(/[^\w\u4e00-\u9fa5\s]/g, '').trim() || q.title;
                     let val = '未填';
-
                     if (q.type === 'checkbox') {
                         const checked = Array.from(inputs).filter(i => i.checked).map(i => i.value);
                         val = checked.join('、') || '未填';
-                        if (q.required && checked.length === 0) {
-                            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
-                        }
+                        if (q.required && checked.length === 0) validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
                     } else if (q.type === 'radio') {
                         const checked = Array.from(inputs).find(i => i.checked);
                         val = checked ? checked.value : '未填';
-                        if (q.required && !checked) {
-                            validationMsg = `請選擇【${name}】的「${cleanTitle}」`;
-                        }
-                    } else if (q.type === 'text') {
+                        if (q.required && !checked) validationMsg = `請選擇【${name}】的「${cleanTitle}」`;
+                    } else {
                         val = inputs[0] ? inputs[0].value.trim() : '';
-                        if (q.required && !val) {
-                            validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
-                        }
+                        if (q.required && !val) validationMsg = `請填寫【${name}】的「${cleanTitle}」`;
                     }
-
                     if (q.id === 'q_transit') transitSummary.push(val);
                     else if (q.id === 'q_parking') parkingSummary.push(val || '無');
                     else if (q.id === 'q_meal') mealSummary.push(val);
                     else if (q.id === 'q_snack') mealSummary.push(`點心:${val}`);
                     else customAnswers[cleanTitle] = val || '無';
                 });
-
-                if (validationMsg) {
-                    return showToast(validationMsg, true);
-                }
-
-                const phoneEl = f.querySelector('input[name="phone"]');
-                const notesEl = f.querySelector('textarea[name="notes"]');
+                if (validationMsg) return showToast(validationMsg, true);
 
                 replies.push({
-                    email,
-                    name,
-                    instrument,
+                    email, name, instrument,
                     transit: transitSummary.join(' / ') || '無',
                     parking: parkingSummary.join(' / ') || '無',
                     meal: mealSummary.join(' / ') || '無',
                     customAnswers,
-                    phone: phoneEl ? phoneEl.value.trim() : '',
-                    notes: notesEl ? notesEl.value.trim() : ''
+                    phone: f.querySelector('input[name="phone"]')?.value.trim() || '',
+                    notes: f.querySelector('textarea[name="notes"]')?.value.trim() || ''
                 });
             }
 
             const btn = document.getElementById('btn-submit-all');
             setBtnLoading(btn, true, `提交 ${replies.length} 人調查中...`);
-
-            const res = await api('submitStaffReport', {
-                date: selectedSurveyEvent.date,
-                eventName: selectedSurveyEvent.name,
-                email: curUser.Email || '',
-                name: curUser.Name,
-                instrument: curUser.Instrument || '',
-                replies
-            });
+            const res = await api('submitStaffReport', { date: selectedSurveyEvent.date, eventName: selectedSurveyEvent.name, email: curUser.Email || '', name: curUser.Name, instrument: curUser.Instrument || '', replies });
             setBtnLoading(btn, false);
-
             if (res.success) {
                 document.getElementById('wizard-step2').classList.add('hidden');
                 document.getElementById('wizard-step3').classList.remove('hidden');
                 document.getElementById('step3-msg').innerText = `成功提交 ${replies.length} 位協助人員的交通與用餐需求統計！（${selectedSurveyEvent.name} ${selectedSurveyEvent.date}）`;
                 setStepVisual(3);
-            } else {
-                showToast(res.message || '提交失敗', true);
-            }
+            } else showToast(res.message || '提交失敗', true);
         }
 
         function resetWizard() {
-            selectedHelpers = [];
-            selectedSurveyEvent = null;
+            selectedHelpers = []; selectedSurveyEvent = null;
             document.getElementById('wizard-step1').classList.remove('hidden');
             document.getElementById('wizard-step2').classList.add('hidden');
             document.getElementById('wizard-step3').classList.add('hidden');
@@ -1629,11 +1363,8 @@
       </div>`;
                 }).join('');
                 lucide.createIcons();
-            } else if (res.success) {
-                listEl.innerHTML = '<div class="py-12 text-center text-xs text-slate-400 font-bold bg-white/40 rounded-3xl">尚無調查申報紀錄</div>';
-            } else {
-                listEl.innerHTML = `<div class="py-8 text-center text-xs text-rose-500 font-bold">載入失敗</div>`;
-            }
+            } else if (res.success) listEl.innerHTML = '<div class="py-12 text-center text-xs text-slate-400 font-bold bg-white/40 rounded-3xl">尚無調查申報紀錄</div>';
+            else listEl.innerHTML = `<div class="py-8 text-center text-xs text-rose-500 font-bold">載入失敗</div>`;
         }
     </script>
 </body>
