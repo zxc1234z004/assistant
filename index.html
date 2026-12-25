@@ -1250,6 +1250,20 @@
                     ? `<span class="ml-auto text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">未授權（僅限本次）</span>`
                     : '';
 
+            // 只有「未授權且為本人」才會顯示生日與身分證輸入框
+            const singleUseSensitiveHTML = isSelfSingleUse ? `
+    <div class="grid grid-cols-2 gap-2 text-left bg-amber-50/60 border border-amber-200 rounded-2xl p-3">
+      <div class="col-span-2 text-[9px] font-black text-amber-800">⚠️ 您尚未開啟長期授權，以下欄位僅限本次活動使用（不寫入主檔）</div>
+      <div class="space-y-1">
+        <label class="text-[9px] font-black text-amber-700 uppercase">出生年月日</label>
+        <input type="date" name="birthday" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-200 outline-none text-xs font-semibold">
+      </div>
+      <div class="space-y-1">
+        <label class="text-[9px] font-black text-amber-700 uppercase">身分證字號</label>
+        <input type="text" name="idNumber" placeholder="例：A123456789" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-200 outline-none text-xs font-semibold uppercase">
+      </div>
+    </div>` : '';
+
             return `<div class="glass p-4 rounded-3xl shadow-sm border-l-4 ${borderCls} space-y-3.5" data-key="${memberKey}" data-safekey="${safeKey}" data-email="${m.Email || ''}" data-name="${safeName}" data-instrument="${m.Instrument || '行政'}" data-single-use="${isSelfSingleUse ? '1' : '0'}">
     <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
       <div class="w-8 h-8 btn-ind rounded-xl text-white font-black text-sm flex items-center justify-center shrink-0">${safeName.charAt(0) || '助'}</div>
@@ -1261,6 +1275,7 @@
       <label class="text-[9px] font-black text-slate-400 uppercase">聯絡電話</label>
       <input type="tel" name="phone" value="${phone}" placeholder="未建檔，請輸入" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold">
     </div>
+    ${singleUseSensitiveHTML}
     <div class="space-y-1.5 text-left">
       <label class="text-[9px] font-black text-slate-400 uppercase">備註特殊說明</label>
       <textarea name="notes" rows="1" placeholder="如飲料去冰、海鮮過敏等" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-xs font-semibold resize-none"></textarea>
@@ -1324,6 +1339,8 @@
                 if (validationMsg) return showToast(validationMsg, true);
 
                 const phoneVal = f.querySelector('input[name="phone"]')?.value.trim() || '';
+                const birthdayVal = singleUseConsent ? (f.querySelector('input[name="birthday"]')?.value.trim() || '') : '';
+                const idNumberVal = singleUseConsent ? (f.querySelector('input[name="idNumber"]')?.value.trim().toUpperCase() || '') : '';
                 const rawNotes = f.querySelector('textarea[name="notes"]')?.value.trim() || '';
                 const notesVal = singleUseConsent
                     ? (rawNotes.includes('[僅限本次使用]') ? rawNotes : (rawNotes ? `${rawNotes} [僅限本次使用]` : '[僅限本次使用]'))
@@ -1336,6 +1353,8 @@
                     meal: mealSummary.join(' / ') || '無',
                     customAnswers,
                     phone: phoneVal,
+                    birthday: birthdayVal,
+                    idNumber: idNumberVal,
                     notes: notesVal,
                     singleUseConsent
                 });
